@@ -58,7 +58,7 @@ class CheckPacket(unittest.TestCase):
         self.assertTrue(any("no change" in x for x in check_packet(p)))
 
     def test_units_with_no_questions_pass(self):
-        # A unit whose brief held nothing still gets a lead-in and a ruling row.
+        # A unit whose brief held nothing still gets a lead-in and a ruling question on the board.
         self.assertEqual(check_packet({"units": [GOOD_UNIT], "questions": []}), [])
 
     def test_empty_packet_fails(self):

@@ -22,7 +22,7 @@ def blocks():
     with open(os.path.join(HERE, "index.html"), encoding="utf-8") as f:
         src = f.read()
     found = dict(re.findall(r"// test:begin (\w+)\n(.*?)// test:end", src, re.S))
-    for name in ("calibration", "isAnswered", "quietGroups", "reveal", "verdicts", "unitOf", "prUrl"):
+    for name in ("calibration", "isAnswered", "rulingQuestions", "hasRulings", "reveal", "verdicts", "unitOf", "prUrl"):
         assert name in found, f"index.html lost its test:{name} block"
     return "\n".join(found.values())
 
@@ -169,13 +169,41 @@ class VerdictTest(unittest.TestCase):
         """)
         self.assertEqual(out, {"before": "comment", "after": "changes", "kept": {}})
 
-    def test_quiet_units_get_a_group_with_no_questions(self):
-        packet = {"questions": [{}], "units": [{"pr": {"ref": "o/r#1"}}, {"pr": {"ref": "o/r#2"}, "short": "Two"}]}
-        out = run(packet, {"answers": [answer(None)]}, [GROUP], """
-            const q = quietGroups();
-            out = { quiet: q.map(g => [g.ref, g.qs.length, g.quiet, g.label]), verdict: verdictFor(q[0]).verdict };
+    def test_a_unit_with_no_questions_gets_a_ruling_question_in_its_place(self):
+        # The reported bug: a PR with nothing held sat after every other PR with no page of
+        # its own, so the last PR in a batch looked skipped. It now gets one question, in order.
+        a, b, c = "o/r#1", "o/r#2", "o/r#3"
+        packet = {"questions": [{"id": "a1", "pr": {"ref": a}}, {"id": "c1", "pr": {"ref": c}}],
+                  "units": [{"pr": {"ref": a}}, {"pr": {"ref": b, "title": "Two"}, "status": "Built it; 3 of 3 pass."}, {"pr": {"ref": c}}]}
+        out = run(packet, {}, [], """
+            addRulingQuestions();
+            groups = buildGroups();
+            const q = packet.questions[1];
+            state = { answers: packet.questions.map(() => ({ choice: null, other: '', notes: '', markups: [] })) };
+            const before = verdictFor(groups[1]);
+            state.answers[1].choice = 'approve';
+            out = { ids: packet.questions.map(x => x.id), groups: groups.map(g => [g.ref, g.qs]),
+                    synthetic: q.synthetic, process: q.process, prUrl: q.pr.url, brief: q.brief,
+                    before: [before.verdict, before.open], after: verdictFor(groups[1]).verdict };
         """)
-        self.assertEqual(out, {"quiet": [["o/r#2", 0, True, "Two"]], "verdict": None})
+        self.assertEqual(out["ids"], ["a1", "ruling-o-r-2", "c1"])
+        self.assertEqual(out["groups"], [[a, [0]], [b, [1]], [c, [2]]])
+        self.assertEqual((out["synthetic"], out["process"], out["prUrl"]), (True, True, "https://github.com/o/r/pull/2"))
+        self.assertEqual(out["brief"], ["What was tested: Built it; 3 of 3 pass."])
+        self.assertEqual(out["before"], [None, 1])
+        self.assertEqual(out["after"], "approve")
+
+    def test_ruling_question_lands_first_and_for_a_lone_pr(self):
+        packet = {"questions": [{"id": "b1", "pr": {"ref": "o/r#2"}}],
+                  "units": [{"pr": {"ref": "o/r#1"}}, {"pr": {"ref": "o/r#2"}}]}
+        out = run(packet, {}, [], "addRulingQuestions(); out = packet.questions.map(q => q.id);")
+        self.assertEqual(out, ["ruling-o-r-1", "b1"])
+        lone = run({"units": [{"pr": {"ref": "o/r#9"}}]}, {}, [], "addRulingQuestions(); out = packet.questions.map(q => q.id);")
+        self.assertEqual(lone, ["ruling-o-r-9"])
+
+    def test_units_without_a_pr_get_no_ruling_question(self):
+        packet = {"questions": [], "units": [{"issue": {"ref": "o/i#5"}}]}
+        self.assertEqual(run(packet, {}, [], "addRulingQuestions(); out = packet.questions.length;"), 0)
 
     def test_string_pr_on_a_question_still_groups_by_unit(self):
         # A hand-built batch packet set `pr` to a bare ref. Each question must still find its
@@ -186,9 +214,10 @@ class VerdictTest(unittest.TestCase):
         out = run(packet, {}, [], """
             normalizePrs();
             groups = buildGroups();
-            out = { groups: groups.map(g => [g.ref, g.qs]), quiet: quietGroups().length, pr: packet.questions[0].pr };
+            addRulingQuestions();
+            out = { groups: groups.map(g => [g.ref, g.qs]), added: packet.questions.length - 3, pr: packet.questions[0].pr };
         """)
-        self.assertEqual(out, {"groups": [[a, [0, 1]], [b, [2]]], "quiet": 0,
+        self.assertEqual(out, {"groups": [[a, [0, 1]], [b, [2]]], "added": 0,
                                "pr": {"ref": a, "url": "https://github.com/yalesites-org/yale-ui-cl/pull/76"}})
 
     def test_units_with_no_pr_group_by_issue_and_need_no_ruling(self):
@@ -197,9 +226,9 @@ class VerdictTest(unittest.TestCase):
                   "units": [{"issue": {"ref": "o/i#5", "title": "Five"}}, {"issue": {"ref": "o/i#6"}, "short": "Six"}]}
         out = run(packet, {"answers": [answer(None)] * 3}, [], """
             groups = buildGroups();
-            out = { groups: groups.map(g => [g.key, g.qs, g.noPr, g.label]), quiet: quietGroups().length };
+            out = { groups: groups.map(g => [g.key, g.qs, g.noPr, g.label]) };
         """)
-        self.assertEqual(out, {"groups": [["o/i#5", [0, 2], True, "Five"], ["o/i#6", [1], True, "Six"]], "quiet": 0})
+        self.assertEqual(out, {"groups": [["o/i#5", [0, 2], True, "Five"], ["o/i#6", [1], True, "Six"]]})
 
     def test_pr_units_still_match_by_pr_ref(self):
         packet = {"questions": [{"pr": {"ref": "o/r#2"}}, {"pr": {"ref": "o/c#9"}}],

@@ -156,7 +156,7 @@ Two parts, neither optional. **Ask on the review board, not in a chat text box**
 prepped packet is served as-is; one already answered in a dashboard stands in for the board.
 
 - **Part 1, held calls.** The brief's **Your calls**, in its own words where clear, with any
-  `ask` screenshots. Sort each against the reviewer's dimensions: in lane, ask it; out of lane,
+  `ask` screenshots, plus one question per `blocked` step. Sort each against the reviewer's dimensions: in lane, ask it; out of lane,
   **name it and its owner, never drop it**; unclear, ask it; anything in the profile's
   **Always ask me about**, ask it. On the unscoped path, ask everything. An empty section is said
   out loud.

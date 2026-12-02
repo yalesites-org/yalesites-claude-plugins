@@ -297,6 +297,16 @@ and `status` take the same light markdown as a `text` block. Keep each to one or
 the lead-in is read in seconds. `shortTitle` on the packet is the header title; leave it off and
 the board uses `title`.
 
+### A PR with no questions
+
+A unit with a `pr` and no questions still gets a page, in its place in the batch. The board adds
+one question for it when it loads: "Nothing on this PR needed your call", showing the unit's
+`status` and `notAsked`, with Approve, Request changes, and Comment as the options and none
+picked. So write `status` on every such unit, in plain words: what was tested and what passed,
+because it is the only evidence that page shows. Do not write that question into the packet
+yourself. Before this, such a unit had no lead-in and only a ruling row after every other PR,
+which read as the last PR in the batch being skipped.
+
 `marks` use percentages of the image (0 to 100), so they stay put at any width. A mark with `w`
 and `h` is a box, and one without is a pin. Look at the screenshot before placing marks, and put
 each one on the thing its note describes. A pin in the wrong place is worse than no pin.
@@ -348,8 +358,8 @@ Run the check on every packet before the board opens, and fix what it prints. It
 missing or long gist, code in the gist, an ask that is not one short question, a brief with
 more than four bullets, options with no cost, a question with no `image` or `compare` block
 that is not marked `"process": true`, and a unit with no `ask` (or no `change`, when the
-unit has a `pr`). A packet with units and no questions passes: a unit whose brief held nothing
-still gets its ruling row. It exits 3 when the file cannot be read or is not valid JSON, which
+unit has a `pr`). A packet with units and no questions passes: see "A PR with no questions"
+below. It exits 3 when the file cannot be read or is not valid JSON, which
 means the packet itself is broken, not its wording:
 
 ```bash
@@ -541,8 +551,11 @@ reviewer types their answers in chat instead, use those and `TaskStop` the monit
   it on the last page, either changing the inferred one or ruling where the board had none.
   Changing any answer for a PR drops a ruling picked that way, so it always reflects the final
   answers. That is the Step 6 ruling for that PR. Do not ask for it again. A unit in
-  `units` with no questions gets an entry too, always with `inferred: false`, because the board
-  makes the reviewer pick it rather than guessing. A unit with no `pr` gets no entry.
+  `units` with no questions gets an entry too, inferred from the reviewer's pick on the ruling
+  question the board added for it (below). A unit with no `pr` gets no entry.
+- **`synthetic: true`** on an answer marks that board-added ruling question (id
+  `ruling-<pr-ref>`). It is not a held call: read its `choice` as the ruling and its `notes` as
+  the reviewer's comment for that PR, and never count it as a call in the report.
 - **Do not wait for a playback confirmation.** The board's last page already showed every ruling
   and what sending would post, so go straight on to Step 4 and post. List the rulings in Step 10's
   report instead, so the transcript still has them.

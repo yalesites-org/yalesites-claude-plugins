@@ -15,7 +15,8 @@ previews for `component-library-twig` would work the same way as UICL, but that 
 written yet. For every other case, hand the plan to the user as `SKILL.md` Step 3 describes.
 
 **Prep mode changes some of this.** When this runs under `/pr-feedback --prep`
-(`references/prep-mode.md`), no one is watching: sessions are headless, nothing is installed,
+(`references/prep-mode.md`), no one is watching: sessions are headless, nothing is installed (except the browser a repo's own
+tests need, Step U0),
 nothing is shown as it goes, and the disposable multidev rule in prep-mode.md Step P3 is the same
 standing consent Step D1 gives. Everything else here applies as written, Step D5 cleanup included.
 
@@ -31,7 +32,8 @@ Check all of these before opening anything, and **finish all of D0 before Step D
 anything to the multidev**. A check that fails after content exists leaves a mess behind. If a
 check fails, say which one in one line and use the normal hand-off walkthrough instead. Do not
 authenticate things on the user's behalf. The one install allowed is a browser, and only with
-the user's OK (see below).
+the user's OK (see below). The browser a repo's own tests need is the exception: it installs
+without asking (Step U0, "The repo's own tests may need their own browser").
 
 | Check | Command | If it fails |
 |---|---|---|
@@ -608,6 +610,23 @@ block again. Never remove one that is in use or may be installing. On a SHA mism
 run would test the wrong code. If `npm ci` fails, hand off with "install failed" and the last
 lines of its output, and run Step U3: this run owns the worktree now, and U3 removes it.
 
+**The repo's own tests may need their own browser.** A plan step that runs the repo's tests
+(`npm test`, or one test file) can fail with Playwright saying a browser build is missing
+(`Executable doesn't exist ... chromium_headless_shell-1248`). That is not the review browser
+from "Browsers" above: the repo's test tool launches its own, at the exact build its pinned
+Playwright version expects. Install it from inside the worktree, so the repo's own Playwright
+picks the build, then run the step again:
+
+```bash
+(cd "$W" && npx playwright install chromium-headless-shell)   # or the browser the error names
+```
+
+This needs no OK, in a live run or in prep: it writes only to Playwright's own browser cache
+(`~/Library/Caches/ms-playwright`), needs no admin, and is reused by every later run on the
+same Playwright version. Never add `--with-deps`, which installs system packages and asks for a
+password. If the install itself fails (no network, a full disk), the step is `blocked` with that
+reason, and it becomes a question per "Handing results to the rest of the skill".
+
 ### Step U1: Start Storybook in the background
 
 Use a free port, never 6006: that is the port the user's own `npm run storybook` takes, and a
@@ -734,5 +753,15 @@ one line. Leave the screenshots, clips, `results.md`, and
   the call can be made from the picture or the clip.
 - **Passes support the approval.** The approval body can say what was verified and as which
   roles, instead of a bare "tested on multidev".
-- **Blocked steps are not passes.** Say plainly which steps could not run and why; the user
-  decides whether to test those by hand before ruling.
+- **Blocked steps are not passes, and each one becomes a question.** A step that could not run
+  goes to Step 3b as a board question, the same as an `ask`, never only as a line in
+  `results.md` or a note in `prep.json`. A note there never reaches the reviewer: a unit whose
+  only gap was a blocked step used to reach the board with no questions at all. The gist says
+  in plain words what could not be checked, why, and what stands in for it, if anything ("the
+  automatic check on GitHub passed", "the developer's screenshots on the PR show it"). Offer:
+  accept that stand-in (`verdict: approve`, listed first when the stand-in really covers the
+  step), test it by hand before ruling (`verdict: comment`), or ask the developer to make it
+  testable or prove it (`verdict: changes`). Use the `blocked` screenshot as its picture when
+  the step is about something a person can see; a build or test step with nothing on screen is
+  `"process": true`. Blocked steps of the same cause on one unit (one missing tool blocking two
+  steps) share one question.
