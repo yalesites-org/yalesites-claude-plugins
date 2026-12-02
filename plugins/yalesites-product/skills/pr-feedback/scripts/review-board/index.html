@@ -320,6 +320,7 @@ async function init() {
     return;
   }
   normalizePrs();
+  if (hasRulings()) addRulingQuestions();
   document.title = `Review: ${packet.shortTitle || packet.title}`;
   try {
     const sr = await fetch(base + 'seal.json', { cache: 'no-store' });
@@ -336,7 +337,7 @@ async function init() {
   groups = buildGroups();
   // A board that is not a PR review (backlog cleanup, planning, docs calls) sets
   // "rulings": false. It keeps the answers and drops the per-PR Approve / Request changes step.
-  rulingGroups = hasRulings() ? [...groups, ...quietGroups()] : groups;
+  rulingGroups = groups;
   const pr = packet.pr || {};
   // One short title. With a single PR it is the PR; a batch says how many PRs it holds.
   const title = rulingGroups.length > 1 ? `${packet.shortTitle || (hasRulings() ? 'PR review' : 'Review')} · ${rulingGroups.length} ${noun()}s` : (packet.shortTitle || packet.title);
@@ -367,7 +368,7 @@ function shortRef(ref) {
 }
 // test:begin unitOf
 // `pr` on a question is `{ref, url}`. A hand-built or older packet may carry a bare ref string;
-// without this every question lands in one untagged group and every unit reads as quiet.
+// without this every question lands in one untagged group and every unit looks question-less.
 // The packet-level `pr` gets the same treatment, so the exported answer keeps its ref.
 function normalizePrs() {
   if (typeof packet.pr === 'string') packet.pr = { ref: packet.pr, url: prUrl(packet.pr) };
@@ -393,17 +394,44 @@ function buildGroups() {
   return out;
 }
 // test:end
-// A unit whose brief held nothing has no questions, so it gets no group above. It still needs a
-// ruling, so it gets one on the last page, with no inferred default: the reviewer picks it.
 let rulingGroups = [];
 // test:begin hasRulings
 const hasRulings = () => packet.rulings !== false;
 const noun = () => hasRulings() ? 'PR' : 'item';
 // test:end
-// test:begin quietGroups
-function quietGroups() {
-  return (packet.units || []).filter(u => u.pr?.ref && !groups.some(g => g.key === u.pr.ref))
-    .map((u, k) => ({ key: u.pr.ref, unit: u, label: u.short || u.pr.title || '', ref: u.pr.ref, qs: [], quiet: true, color: PR_COLORS[(groups.length + k) % PR_COLORS.length] }));
+// test:begin rulingQuestions
+// A PR whose brief held nothing for the reviewer has no questions. Left alone it would get no
+// lead-in and no page, only a ruling row tacked on after every other PR, which reads as the last
+// PR being skipped. So it gets one question of its own, in its place in the batch: what was
+// tested, then approve, request changes, or comment. The reviewer's pick is the ruling; nothing
+// is pre-selected. Runs before the answers load, so the saved state lines up with it.
+function rulingQuestion(u) {
+  const pr = { ref: u.pr.ref, url: u.pr.url || prUrl(u.pr.ref), title: u.pr.title };
+  return {
+    id: `ruling-${u.pr.ref.replace(/[^\w]+/g, '-')}`, synthetic: true, process: true, pr,
+    title: 'Nothing on this PR needed your call',
+    gist: 'The automatic check found nothing on this PR that needs a decision from you. Here is what it tested. Rule from that and your own look.',
+    ask: 'How do you rule on this PR?',
+    question: u.status || 'The brief held no calls for you on this PR.',
+    brief: [u.status && `What was tested: ${u.status}`, ...(u.notAsked || []).map(n => `Not asked: ${n}`)].filter(Boolean),
+    context: [],
+    options: [
+      { value: 'approve', label: 'Approve', detail: 'Posts an approval and labels it ready to merge.', verdict: 'approve' },
+      { value: 'changes', label: 'Request changes', detail: 'Say what needs to change in the note.', verdict: 'changes' },
+      { value: 'comment', label: 'Comment, no ruling yet', detail: 'Posts your note as a comment. Labels stay as they are.', verdict: 'comment' },
+    ],
+  };
+}
+function addRulingQuestions() {
+  const units = packet.units || [], qs = packet.questions ||= [];
+  const has = u => qs.some(q => unitOf(q) === u);
+  units.forEach((u, k) => {
+    if (!u.pr?.ref || has(u)) return;
+    // After the last question of any unit listed before this one, so packet order holds.
+    let at = 0;
+    qs.forEach((q, i) => { if (units.indexOf(unitOf(q)) < k) at = i + 1; });
+    qs.splice(at, 0, rulingQuestion(u));
+  });
 }
 // test:end
 const groupOf = qi => groups.find(g => g.qs.includes(qi));
@@ -936,9 +964,7 @@ function renderOwnRead(main, call) {
         type: 'button', class: 'btn', 'aria-pressed': v.verdict === k ? 'true' : 'false',
         onclick: () => { (state.verdicts ||= {})[g.key] = k === v.inferred ? undefined : k; save(); rerenderCurrent(); }
       }, label)));
-    const why = !ruled ? null : g.quiet && !v.verdict ? 'Nothing was held for you on this PR. Pick a ruling from your own testing.'
-      : !v.verdict && !v.open ? `Pick a ruling. Your answer${v.unread.length > 1 ? 's' : ''} on question ${v.unread.join(', ')} do${v.unread.length > 1 ? '' : 'es'} not say what ${v.unread.length > 1 ? 'they mean' : 'it means'} for the PR.`
-      : g.quiet ? 'Your ruling. Nothing was held for you on this PR.'
+    const why = !ruled ? null : !v.verdict && !v.open ? `Pick a ruling. Your answer${v.unread.length > 1 ? 's' : ''} on question ${v.unread.join(', ')} do${v.unread.length > 1 ? '' : 'es'} not say what ${v.unread.length > 1 ? 'they mean' : 'it means'} for the PR.`
       : v.open ? `${v.open} question${v.open > 1 ? 's' : ''} still open.`
       : v.overridden ? `You changed this. Your answers pointed to ${VERDICTS[v.inferred]}.`
       : v.verdict === 'approve' ? 'From your answers: nothing needs to change.'
@@ -947,8 +973,7 @@ function renderOwnRead(main, call) {
     main.append(h('section', { class: 'block', style: `--c:${g.color};border-left:4px solid ${g.color}` },
       h('div', { class: 'block-head' }, h('span', {}, h('strong', {}, shortRef(g.ref)), g.label ? ` ${g.label}` : '')),
       ruled && h('div', { class: 'v-row' }, seg, h('span', { class: 'hint', style: 'margin:0' }, why)), onSend,
-      g.quiet && unitCard(g.unit, false),
-      !g.quiet && h('ul', { class: 'notes-list' }, ...g.qs.map(i => {
+      h('ul', { class: 'notes-list' }, ...g.qs.map(i => {
         const q = packet.questions[i], a = state.answers[i];
         const label = a.choice === '__other' ? a.other.trim() : (q.options || []).find(o => o.value === a.choice)?.label;
         return h('li', {}, h('button', { class: 'n t', type: 'button', onclick: () => go(i, { fromRecap: true }), title: 'Change' }, String(i + 1)),
@@ -983,7 +1008,7 @@ function buildAnswers() {
       const a = state.answers[i];
       const opt = (q.options || []).find(o => o.value === a.choice);
       return {
-        id: q.id, pr: q.pr?.ref || packet.pr?.ref || null, issue: q.issue?.ref || null, title: q.title, dimension: q.dimension || null,
+        id: q.id, synthetic: q.synthetic || undefined, pr: q.pr?.ref || packet.pr?.ref || null, issue: q.issue?.ref || null, title: q.title, dimension: q.dimension || null,
         choice: a.choice === '__other' ? 'other' : a.choice,
         choiceLabel: a.choice === '__other' ? a.other.trim() : opt?.label,
         notes: a.notes.trim() || null,
