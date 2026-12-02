@@ -390,6 +390,9 @@ name below come from there.
 are already scoped to real product decisions (copy, defaults, role gating, scope) because the
 audit was forbidden to decide them, so put them to the user in the brief's own words where they
 are already clear. Every `ask` screenshot from the driven run goes in as that call's context.
+Every `blocked` step from the run is a question too, phrased as `drive-it.md` "Handing results
+to the rest of the skill" says, so a step nobody could check is put to the reviewer, not left in
+`results.md`.
 
 **Sort them against the reviewer's dimensions from Step 0 first.** Every held call belongs to one
 of the five dimensions, usually obviously: a copy or defaults question is `product`, a keyboard
