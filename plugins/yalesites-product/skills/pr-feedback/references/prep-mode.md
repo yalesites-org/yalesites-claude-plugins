@@ -143,8 +143,11 @@ rule holds only when all of these are true:
 "this is a machine the user can see" and keep "this is the user's own machine": the run needs
 Terminus, Node, and a local browser. A cloud session cannot prep.
 
-**No browser installs.** If the D0 launch check fails, do not install anything. Record the unit
-as failed with the reason and move on. The reviewer fixes it in a live session.
+**No browser installs for the review browser.** If the D0 launch check fails, do not install
+anything. Record the unit as failed with the reason and move on. The reviewer fixes it in a live
+session. The one exception is the browser a repo's own tests launch, which prep installs the
+same way a live run does (`drive-it.md` Step U0, "The repo's own tests may need their own
+browser"), so a test step is not left blocked for a missing download.
 
 **Every other D0 check stays.** A missing multidev, an unauthenticated Terminus, or a server not
 running the branch fails the unit with that reason. These are the same checks a live run makes,
@@ -179,7 +182,7 @@ with yours), and record the unit in the digest (Step P6) as lost with the script
 ### UICL units in prep
 
 A `yale-ui-cl` unit follows "The `yale-ui-cl` path" in `drive-it.md`, deployed preview check
-first, with the same prep-mode changes as above: headless, no browser installs, show nothing
+first, with the same prep-mode changes as above: headless, no review-browser installs, show nothing
 and save everything, heartbeat after every U-step. Also:
 
 - **No prompts for anything.** A missing `YALESITES_BUILD_TOKEN`, a failed `npm ci`, or a
@@ -244,6 +247,12 @@ Follow `review-board.md` Step R1, with two differences:
 - **Write `units` into `packet.json` for every PR in the unit** (`review-board.md`, "The lead-in:
   `units`"), a unit with nothing to drive included. The reviewer opens the packet days later with
   no brief in front of them, so the lead-in is their only summary of the ticket and the PR.
+- **Every `blocked` step in `results.md` gets a question** (`drive-it.md`, "Handing results to
+  the rest of the skill"), on top of the brief's held calls, and lands in `heldCalls` with its
+  dimension (`functional` for a test that could not run). Before marking the unit ready, count
+  the `blocked` rows and check each one has a question. A unit with zero questions should be one
+  where every step ran and the brief held nothing; the board then gives it a ruling page of its
+  own (`review-board.md`, "A PR with no questions").
 - **Run the packet check on `packet.json` before marking the unit ready**
   (`python3 <skill-dir>/scripts/review-board/check_packet.py <packetDir>/packet.json`, see
   `review-board.md`, "Writing the questions"). Nobody is there to notice a wall of text, so fix

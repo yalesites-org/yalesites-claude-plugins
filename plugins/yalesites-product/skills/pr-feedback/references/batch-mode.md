@@ -281,9 +281,11 @@ the packet id (`ysp-1608-01-fail-editor-overflow-360.png`) and rewrite every `sr
 name, including a `compare` block's `images[].src` and a `video` block's `src` and `poster`.
 Copy each prepped packet's `units` entry into the batch packet's `units`, and write one for every
 unit that was not prepped, so every PR gets a lead-in page naming its ticket and PR. A unit
-whose brief held nothing still gets a `units` entry: it has no questions, so it gets no lead-in,
-but the last page gives it its own ruling row with no inferred default, and Send waits until the
-reviewer picks one.
+whose brief held nothing still gets a `units` entry, with a plain `status` line saying what was
+tested. Keep it in its place in `units`: the board gives it a lead-in and one ruling question
+right there (`review-board.md`, "A PR with no questions"), and Send waits until the reviewer
+answers it. Before calling a unit empty, check it has no `blocked` steps: each of those is a
+question (`drive-it.md`, "Handing results to the rest of the skill").
 Set `pr` on each question so its page is tagged with the PR. `pr` is an object,
 `{ "ref": "yalesites-org/yale-ui-cl#76", "url": "https://github.com/yalesites-org/yale-ui-cl/pull/76" }`,
 never a bare ref string, and its `ref` must match the unit's `pr.ref` or one of its `extraPrs`
@@ -333,7 +335,7 @@ Walk the units one at a time. For each:
 1. Present the assembled feedback per `SKILL.md` Step 4, blocking separated from optional.
 2. **Take the ruling on this unit.** After a board, it is the unit's entry in `verdicts`: post
    it without asking. Every unit has one, including a unit with no questions, which the reviewer
-   ruled on directly on the last page. On the chat fallback, ask: approve, or request changes, one unit, one
+   ruled on through the ruling question the board added for it. On the chat fallback, ask: approve, or request changes, one unit, one
    question, in the user's own words back to them. Never roll several units into one ask. If the
    unit has any before-merge edit and the ruling is approve or comment, flag the mismatch. After a
    board, look for it everywhere Step 6 lists: free-text answers, notes, `ownRead`, `markups`, and
