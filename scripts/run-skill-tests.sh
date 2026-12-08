@@ -15,7 +15,7 @@ set -uo pipefail
 ERRORS=0
 FOUND=0
 
-for base_dir in plugins external_plugins; do
+for base_dir in plugins external_plugins scripts; do
   [[ -d "$base_dir" ]] || continue
   while IFS= read -r test_file; do
     FOUND=$((FOUND + 1))
