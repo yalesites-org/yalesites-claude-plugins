@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/yalesites-org/yalesites-claude-plugins/compare/yalesites-v0.3.0...yalesites-v0.4.0) (2026-12-08)
+
+
+### Features
+
+* add skill lint, CI script tests, and opt-in plugin evals ([#116](https://github.com/yalesites-org/yalesites-claude-plugins/issues/116)) ([9845daa](https://github.com/yalesites-org/yalesites-claude-plugins/commit/9845daad95644951f6e965700cf588def41d6d27))
+
 ## [0.3.0](https://github.com/yalesites-org/yalesites-claude-plugins/compare/yalesites-v0.2.0...yalesites-v0.3.0) (2026-10-29)
 
 

@@ -1,6 +1,6 @@
 {
   "name": "yalesites",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Deep expertise on the YaleSites Drupal platform: Layout Builder, blocks, Views, content types, menus, taxonomy, accessibility, editorial workflow, and training resources. Includes the yalesites-portfolio skill with measured block adoption, config trends, exemplar sites and page patterns from a crawl of the live portfolio (known gaps: Gallery unreviewed, 5 sites without data).",
   "author": {
     "name": "Yale ITS Digital Experiences",
