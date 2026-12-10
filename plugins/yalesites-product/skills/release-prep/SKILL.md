@@ -1,6 +1,6 @@
 ---
 name: yalesites-release-prep
-description: "End-to-end release prep workflow for YaleSites. Covers: drafting GitHub release notes, writing supplementary documentation for the featured new feature, drafting the release email communication, updating the Current Issues & Fixes page on yalesites.yale.edu, adding Release Testing Steps to GitHub issues for QA, syncing the YaleSites knowledge base with any platform changes introduced in the release, reconciling the YaleSites Board after the release ships — verifying what actually made it into master, closing confirmed-shipped tickets that sit open in 'Done', and catching tickets left stuck in In progress or In review — and finishing the docs drafts that yalesites-docs-board and yalesites-page-build staged on yalesites.yale.edu: retaking their placeholder screenshots on the RC multidev, re-checking their copy against what actually landed, adding the pieces that only exist once the release is live, and publishing them. Use when it's time to plan or prepare for a release, when the RC multidev is up and the staged docs need their final screenshots, on release day to publish the staged docs, and again after a release goes out to clean up the board."
+description: "End-to-end release prep workflow for YaleSites. Covers: drafting GitHub release notes, writing supplementary documentation for the featured new feature, drafting the release email communication, updating the Current Issues & Fixes page on yalesites.yale.edu, adding Release Testing Steps to GitHub issues for QA, syncing the YaleSites knowledge base with any platform changes introduced in the release, reconciling the YaleSites Board after the release ships — verifying what actually made it into master, closing confirmed-shipped tickets that sit open in 'Done', and catching tickets left stuck in In progress or In review — and finishing the docs drafts that yalesites-docs-board and yalesites-page-build staged on yalesites.yale.edu: retaking their placeholder screenshots on the RC multidev, re-checking their copy against what actually landed, adding the pieces that only exist once the release is live, and publishing them, and after the release ships, planning and building the visual regression pages on the visreg site that the release unblocked. Use when it's time to plan or prepare for a release, when the RC multidev is up and the staged docs need their final screenshots, on release day to publish the staged docs, and again after a release goes out to clean up the board and build out the visreg pages."
 ---
 
 # YaleSites Release Prep Skill
@@ -16,7 +16,7 @@ This skill runs the full release workflow. Each phase produces a distinct delive
 | At the first RC cut | 1 (first draft), then 5 immediately |
 | During the QA period | 2, 3, 4, 6, and 8 (verify and screenshots). Phase 2 includes taking the doc screenshots on the RC multidev once it is up |
 | Right before the release goes out | 1 again (refresh), then hand 2, 3, 4 to the team to post and send. Staged docs drafts on yalesites.yale.edu wait for Phase 8 |
-| After the release ships | 8 (publish), then 7 |
+| After the release ships | 8 (publish), then 7, then 9 (feature releases only) |
 
 Phase 5 in particular is **not** a late-stage phase. Testers need their steps the moment the RC is cut, so it runs right after the first pass of Phase 1. Running it in numeric order means the steps land after QA has already started.
 
@@ -30,6 +30,7 @@ Phase 5 in particular is **not** a late-stage phase. Testers need their steps th
 | 6. Knowledge Base Sync | Updated yalesites skill reference files reflecting platform changes |
 | 7. Post-Release Reconciliation | Board cleaned up after the release ships: shipped tickets closed, the rest carried over, milestone closed |
 | 8. Staged Docs Finalization and Publish | Every docs draft staged for this release re-verified against the RC, its screenshots taken, its release-only pieces added, and published once the release is live |
+| 9. Visreg Site Pages Build-Out | The visreg page tickets this release unblocked, plus any shipped change with no visreg page, planned, approved, and built on `dev` |
 
 ---
 
@@ -49,7 +50,7 @@ Once the featured feature and the Current Issues question are settled, record th
 
 ## Recording progress
 
-The work dashboard shows a release prep board for each milestone: the seven phases, where each one stands, and what keeps it moving. Most of that it reads for itself, so **do not record what is already visible**: the release PR to `master` marks the RC cut and the ship, the comms ticket's checkboxes and the notes comment on it carry Phases 1 and 3, a "Release Testing Steps" body search covers Phase 5, the milestone's `Docs:` tickets and the docs board cover Phase 2, a commit touching the yalesites skill's `references/` covers Phase 6, and the milestone's open count covers Phase 7.
+The work dashboard shows a release prep board for each milestone: the phases, where each one stands, and what keeps it moving. Most of that it reads for itself, so **do not record what is already visible**: the release PR to `master` marks the RC cut and the ship, the comms ticket's checkboxes and the notes comment on it carry Phases 1 and 3, a "Release Testing Steps" body search covers Phase 5, the milestone's `Docs:` tickets and the docs board cover Phase 2, a commit touching the yalesites skill's `references/` covers Phase 6, and the milestone's open count covers Phase 7.
 
 What it cannot read lives in one small state file per milestone, which this skill and the dashboard share:
 
@@ -76,9 +77,9 @@ What it cannot read lives in one small state file per milestone, which this skil
 Rules:
 
 - **Merge, never overwrite.** Read the file first; the dashboard writes the same file with `"by": "dashboard"` when Mike marks a phase or answers a question on the board. Replace only the key you are recording and bump `updatedAt`.
-- **A phase mark is `done` or `skipped`, with a short `note`.** There is no `in_progress`: the dashboard infers that from the signals above. Mark `done` at the end of a phase, and `skipped` when a phase does not apply (a hotfix with no feature skips Phase 2; a release that does not touch Current Issues skips Phase 4, which the `currentIssuesNeeded: false` decision already says).
+- **A phase mark is `done` or `skipped`, with a short `note`.** There is no `in_progress`: the dashboard infers that from the signals above. Mark `done` at the end of a phase, and `skipped` when a phase does not apply (a hotfix with no feature skips Phase 2, and every hotfix skips Phase 9; a release that does not touch Current Issues skips Phase 4, which the `currentIssuesNeeded: false` decision already says).
 - **Decisions are the two answers from Before Starting.** `featuredFeature` is a short string naming the feature and its ticket. `currentIssuesNeeded` is `true` or `false`.
-- **Signals win.** If the dashboard can see a phase is done, it shows done whatever the file says, so a stale mark never hides progress, and a missing mark never hides a finished phase. Record for the phases whose finish the signals cannot see: Phase 2 once the docs drafts are handed over, Phase 3 once the email is confirmed sent, Phase 4 once the page is updated, Phase 7 once the milestone is closed at zero.
+- **Signals win.** If the dashboard can see a phase is done, it shows done whatever the file says, so a stale mark never hides progress, and a missing mark never hides a finished phase. Record for the phases whose finish the signals cannot see: Phase 2 once the docs drafts are handed over, Phase 3 once the email is confirmed sent, Phase 4 once the page is updated, Phase 7 once the milestone is closed at zero, Phase 9 once the build is done.
 
 One merge-write, safe to run with no file there yet:
 
@@ -935,6 +936,14 @@ Pace the publishes one at a time with the verify between them. A failure stops t
 
 ---
 
+## Phase 9: Visreg Site Pages Build-Out (Runs After a Feature Release Ships)
+
+Finds the visreg site page tickets this release unblocked (they wait in `Blocked` and nothing else promotes the standalone ones), checks for shipped changes with no visreg page, plans the page work for approval, builds it on `dev`, runs the visreg workflow, and comments on and closes the tickets after approval. Feature releases only; skip it after a hotfix.
+
+**Read `references/phase-9-visreg-buildout.md` and follow it.** It carries the hard rules for building on `dev` (the baseline every PR multidev clones) and the six steps.
+
+---
+
 ## File Naming Conventions
 
 | Deliverable | Filename |
@@ -950,16 +959,17 @@ All draft files saved to the workspace folder.
 
 ## Notes
 
-- Order by event, not by number: Phase 1 then Phase 5 at the RC cut; Phases 2, 3, 4 and 6 through the QA period; Phase 1 again right before the release; Phase 8 straddles both (verify and screenshots through the QA period, publish after the release ships); Phase 7 last
+- Order by event, not by number: Phase 1 then Phase 5 at the RC cut; Phases 2, 3, 4 and 6 through the QA period; Phase 1 again right before the release; Phase 8 straddles both (verify and screenshots through the QA period, publish after the release ships); then Phase 7, and Phase 9 last
 - Phase 1 runs twice. The pre-release refresh is what catches fixes made during QA
+- Phase 9 runs last, after feature releases only. Its tickets wait in `Blocked` for the release, and the router does not promote the standalone ones, so nothing else picks them up
 - Phase 7 runs after the release is out, not with the rest — it needs the RC merged to `master` before it can verify anything
 - Phase 8 straddles both events: its verify and screenshot steps run through the RC period, and its publish step waits for production to show the new version. It is the only phase where the agent publishes on yalesites.yale.edu (Phases 2 and 4 hand over drafts the team posts), and it never publishes without the user approving the batch
-- If a release has no major new feature (e.g., a hotfix release), skip Phase 2
+- If a release has no major new feature (e.g., a hotfix release), skip Phase 2. Skip Phase 9 after a hotfix release too: its tickets wait for the next feature release's run
 - The Current Issues & Fixes update (Phase 4) is not always needed every release — confirm before starting
 - For collaboration releases, the partner name should appear in the release notes title, intro, and featured feature section — but doesn't need to be repeated in the email subject or docs page
 - Tables don't render reliably in GitHub comments — always use bulleted lists for the PR reference section
 - Issues live in `yalesites-org/YaleSites-Internal`; PRs live in `yalesites-org/yalesites-project` — don't mix them up when making API calls
 - Phase 6 edits the skill's own reference files — this keeps the knowledge base self-maintaining across releases
-- Phases 7 and 8 are the only phases that write to the YaleSites Board, and neither writes without explicit approval. Phase 7 writes ticket statuses; Phase 8 writes only its one publish ticket (create, tick, close). Board mechanics and field options live in the `ticket` skill's `references/board-status.md`
+- Phases 7, 8 and 9 are the only phases that write to the YaleSites Board, and none writes without explicit approval. Phase 7 writes ticket statuses; Phase 8 writes only its one publish ticket (create, tick, close); Phase 9 comments on the visreg page tickets it built and closes them. Board mechanics and field options live in the `ticket` skill's `references/board-status.md`
 - The state file under `~/.claude/yalesites/release-prep/` is shared with the work dashboard's release prep board. Record decisions and phase completions there (see "Recording progress"); never clear a mark the dashboard wrote
 - Broad backlog quality problems are out of Phase 7's scope and belong to the planned `backlog-hygiene` skill, which isn't released yet — Phase 7 only reconciles status against what shipped
