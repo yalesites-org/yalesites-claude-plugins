@@ -1,7 +1,7 @@
 ---
 name: issue-lookup
-description: Look up a GitHub issue from yalesites-org/YaleSites-Internal to read and understand its context, requirements, and current state. Use when starting a session to orient yourself on a ticket, when you want to understand what an issue is asking before deciding what to do next, or when you need to read the issue to add context or edit it. For full implementation planning with codebase exploration, use the issue-plan skill instead.
-argument-hint: [issue-number] [optional: org/repo]
+description: "Look up a GitHub issue from yalesites-org/YaleSites-Internal to read and understand its context, requirements, and current state. Use when starting a session to orient yourself on a ticket, when you want to understand what an issue is asking before deciding what to do next, or when you need to read the issue to add context or edit it. For full implementation planning with codebase exploration, use the issue-plan skill instead."
+argument-hint: "[issue-number] [optional: org/repo]"
 ---
 
 # GitHub Issue Lookup
