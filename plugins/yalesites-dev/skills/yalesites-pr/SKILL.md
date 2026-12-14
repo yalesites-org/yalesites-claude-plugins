@@ -61,10 +61,11 @@ Creates pull requests following YaleSites conventions. See references/pr-templat
    - If the user chooses **option 2**: stop — do not create the PR
    - If the user chooses **option 3**: continue without an issue (use the no-issue template variant)
 
-2. **Fetch the issue title** (only if an issue number was found)
+2. **Fetch the issue title and body** (only if an issue number was found)
    ```bash
-   gh issue view {NNN} --repo yalesites-org/YaleSites-Internal --json title -q .title
+   gh issue view {NNN} --repo yalesites-org/YaleSites-Internal --json title,body
    ```
+   Keep the body: its `## Acceptance Criteria` list drives the testing steps in step 6.
 
 3. **Detect cross-repo changes, and make sure a yalesites-project PR will exist**
    - Check if the same branch exists with commits in any other repos (atomic, component-library-twig, tokens)
@@ -185,6 +186,16 @@ Creates pull requests following YaleSites conventions. See references/pr-templat
    ```bash
    python3 scripts/check-github-text.py body.md --surface pr-body
    ```
+
+   **Cover every acceptance criterion.** Write at least one testing step for each item in the
+   issue's `## Acceptance Criteria`, so no criterion passes review untested. Word the step so a
+   reviewer can tell which criterion it proves (the criterion's own words are fine). One step may
+   cover several criteria, and one criterion may need several steps. A criterion that cannot be
+   tested by hand (a code-only change, a rule enforced in CI) still gets a step, and that step
+   says so with the reason, for example `- [ ] Criterion 3 (no console errors on save) is not hand-testable: covered by the Jest suite in CI`.
+   This is guidance for the author, not something `check-github-text.py` enforces. It does not
+   apply to an ADR PR or a multidev-only PR, which keep their own bodies, or when the issue has
+   no acceptance criteria. `pr-feedback` still reviews criteria first, then blast radius.
 
    **Write the testing steps as links** — a step that names a place should link to it, so the
    reviewer lands on the change instead of hunting for it. references/preview-urls.md has the
