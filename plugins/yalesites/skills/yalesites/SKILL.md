@@ -18,7 +18,7 @@ This skill gives you deep platform context. For most questions, the information 
 | Block sub-items (accordion items, cards, tiles, etc.) | `references/paragraphs-reference.md` |
 | Content type field labels (Page, Post, Event, Resource, Person) | `references/content-types-reference.md` |
 | Views (filters, displays, modules) | `references/views-reference.md` |
-| Sitewide settings (Manage Settings page) | `references/settings-reference.md` |
+| Sitewide settings (top toolbar **Settings**: Site, Header, Footer, Theme) | `references/settings-reference.md` |
 | User roles and editorial workflow | `references/user-roles-reference.md` |
 | ADRs: where they live, naming, PR shape | `references/adr-conventions.md` |
 
