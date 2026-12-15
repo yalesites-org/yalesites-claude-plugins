@@ -30,6 +30,8 @@ Paragraph sub-items are the editable rows within certain blocks — accordion it
 | **Callout Content** | No | Rich text body. Max 150 characters enforced. |
 | **Link** | Yes | CTA link — URL + link text (link text required). |
 
+How the link looks (Button or Text link) is set once for every item by the Callout block's **Link Style** field, added in v3.0. It is not a per-item setting.
+
 ---
 
 ## custom_card — Custom Cards Block
@@ -40,6 +42,8 @@ Paragraph sub-items are the editable rows within certain blocks — accordion it
 | **Custom Card Heading** | Yes | Max ~80 characters recommended. |
 | **Custom Card Content** | No | Rich text body. Max 175 characters enforced. |
 | **Link** | Yes | Card link — URL only (no separate link text field; the heading becomes the link). |
+
+Card size (Small or Large) is set once for all cards by the Custom Cards block's **Card size** field, added in v3.0.
 
 ---
 
@@ -91,6 +95,8 @@ Paragraph sub-items are the editable rows within certain blocks — accordion it
 | Drupal Field Label | Required | Notes |
 |---|---|---|
 | **Link** | Yes | URL + required link text. |
+
+As of v3.0, the **Links** field on Event Calendar and on the Views listing blocks (Posts, Events, Pages, People) no longer uses the "Add paragraph" interface. Editors see up to three plain rows, Link 1 to Link 3, and each filled row is saved as a `cta_link` item behind the scenes.
 
 ---
 

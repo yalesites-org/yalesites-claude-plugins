@@ -41,13 +41,14 @@ The largest, most prominent banner. Full-width with a background image or video 
 |---|---|
 | **Administrative label** | Internal block title (editors only) |
 | **Heading** | Required. 50-character recommended length. |
-| **Heading Level** | Select: "H1: This page's title is hidden" / "H2: This page's title is displayed or visually hidden" |
+| **Heading Level** | Select: "H1: Use as the page's main heading (when the page title is hidden)" / "H2: Section heading (default)". Option wording updated in v3.0. |
 | **Replace heading with image** | Checkbox — swap the text heading for an image |
 | **Text** | Rich text body. 90-character recommended length. |
 | **Theme** | Color swatch picker (named colors with hex codes) |
 | **Overlay Position** | Select: Full / Floating Box / Floating Box Narrow |
 | **Media Size** | Select: Tall / Short / Mini |
 | **Media** | Image or background video upload |
+| **Video Playback** | Select: Loop continuously *(default)* / Play once and stop. Added in v3.0. Sits directly under Media. Applies only when the media is a background video; Play once and stop holds the video on its last frame, and visitors can press play to watch it again. |
 | **Banner Overlay PNG** | Optional PNG image overlay (appears over the background) |
 | **Link** | Primary CTA — URL + link text |
 | **Link Two** | Secondary CTA — URL + link text |
@@ -70,9 +71,10 @@ A prominent banner designed for calls to action. Supports two CTAs and a configu
 | **Call-to-action Two** | Secondary CTA — URL + link text |
 | **Theme** | Color swatch picker — One through Five |
 | **Layout** | Select: Bottom / Left / Right — position of text/CTA over the image |
-| **Heading Level** | Select: H1 (page title hidden) / H2 (page title shown) |
-| **Overlay background image** | Optional additional overlay image |
+| **Heading Level** | Select: "H1: Use as the page's main heading (when the page title is hidden)" / "H2: Section heading (default)". Option wording updated in v3.0. |
+| **Overlay Background Image** | Optional additional overlay image. Capitalized in v3.0 (was "Overlay background image"). |
 | **Banner Width** | Select: Contained *(default)* / Full Width. Added in v2.26. Full Width only differs from Contained above 2400px (a maximized 2560px or 4K window); on typical screens they look identical. The Layout Builder preview always shows a difference because of the editing frame, so don't judge it there. |
+| **Button Style** | Select: Both Filled / Both Outline / Filled, Outline *(default)* / Outline, Filled. Added in v3.0. The first word sets the first button, the second word sets the second; with one link only the first style applies. Same options as the Button Link block. Last field in the form. |
 | **Padding Options** | See above |
 
 ---
@@ -84,7 +86,8 @@ A simpler banner — primarily image-driven with minimal content controls.
 | Drupal Field Label | Notes |
 |---|---|
 | **Administrative label** | Internal block title |
-| **Image** | Image or background video |
+| **Media** | Image or background video. Renamed in v3.0 (was "Image"). |
+| **Video Playback** | Select: Loop continuously *(default)* / Play once and stop. Added in v3.0. Applies only when the media is a background video. |
 | **Image Caption** | Rich text caption |
 | **Media Size** | Select: Tall / Short |
 | **Banner Width** | Select: Contained *(default)* / Full Width. Added in v2.26. Full Width only differs from Contained above 2400px (a maximized 2560px or 4K window); on typical screens they look identical. The Layout Builder preview always shows a difference because of the editing frame, so don't judge it there. |
@@ -195,7 +198,8 @@ A visually distinct callout block — good for highlighting a key message or CTA
 | **Callout Item(s)** | Paragraph sub-items — each item contains the callout content |
 | **Theme** | Color swatch picker — One through Five |
 | **Alignment** | Select: Left / Center |
-| **Overlay background image** | Optional background overlay image |
+| **Overlay Background Image** | Optional background overlay image. Capitalized in v3.0 (was "Overlay background image"). |
+| **Link Style** | Select: Button *(default)* / Text link. Added in v3.0. Sets how the link in every callout item looks. |
 | **Padding Options** | See above |
 
 ---
@@ -210,8 +214,9 @@ Inline image alongside running text. Drupal machine name: `wrapped_image`.
 | **Content** | Rich text — the main body text that wraps around the image |
 | **Image** | Required image entity |
 | **Caption** | Optional image caption. Max 150 characters. |
-| **Position** | Select: Image Left / Image Right |
-| **Style** | Select: Inline (image within column) / Offset (image shifts outside column) |
+| **Image Position** | Select: Image Left / Image Right. Renamed in v3.0 (was "Position"). |
+| **Image Style** | Select: Inline (image within column) / Offset (image shifts outside column). Renamed in v3.0 (was "Style"). |
+| **Image Size** | Select: Large *(default)* / Small. Added in v3.0. Large is the size Wrapped Image always used; Small suits headshots, book covers, and other narrow photos. On phones both sizes fill the screen width. |
 | **Padding Options** | See above |
 
 ---
@@ -231,6 +236,39 @@ A styled callout box that floats alongside body text. Drupal machine name: `wrap
 
 ---
 
+### ✅ Divider
+
+A horizontal line that separates content. Drupal machine name: `divider`.
+
+| Drupal Field Label | Notes |
+|---|---|
+| **Administrative label** | Internal block title |
+| **Divider Position** | Select: Left *(default)* / Center |
+| **Divider Width** | Select: 100% *(default)* / 75% / 50% / 25%. Options shown with a percent sign as of v3.0 (previously 100 / 75 / 50 / 25). |
+| **Divider Thickness** | Select: 1px *(default)* / 2px / 4px / 8px. Added in v3.0. 1px is the thin line every divider had before. |
+| **Padding Options** | See above |
+
+---
+
+### ✅ Office Hours
+
+Added in v3.0. Shows weekly opening hours as a table with today marked, a live "Open now" / "Closed now" status line, and holiday or one-off exceptions. Drupal machine name: `office_hours`. In the picker under **Text & Content**. Placeable in every content region, including narrow columns, but not the Banner region.
+
+| Drupal Field Label | Notes |
+|---|---|
+| **Hours** | One row per day, Sunday to Saturday. Each day takes a From / To time (30-minute steps), up to two time slots, an **All day** or **Closed** checkbox, and an optional **Comment**. A day left blank is not shown. Row actions include Add time slot, Copy previous day, and Clear. **Add exception** sets different hours (or a closure) for a single date, with an optional comment. |
+| **Administrative label** | Internal block title. Visitors never see it. |
+| **Theme** | Color swatch picker: Default - No Color *(default)* plus the site's six theme colors |
+
+Notes:
+- No Padding Options field, and no heading field: the block renders no heading on the page. Put a Text block with the heading directly above it.
+- Exceptions inside the next seven days replace that day's usual row and show an "Exception" tag. Below the table, "Upcoming changes" lists the next three later exceptions. Exceptions up to 180 days ahead show; past ones drop off on their own.
+- The status line uses the site's time zone (Eastern) and needs JavaScript; the table still shows without it.
+- A block with no days filled in shows nothing on the public page.
+- To show the same hours on several pages, make it a reusable block.
+
+---
+
 ## Main Content Area Blocks — Spotlights
 
 Spotlight blocks feature a single piece of content prominently — often a person, story, or featured item — with an image and text side by side.
@@ -246,8 +284,9 @@ Image and text side by side with a portrait (square or tall) image. Drupal machi
 | Drupal Field Label | Notes |
 |---|---|
 | **Administrative label** | Internal block title |
+| **Overline** | Optional. Added in v3.0. A few words shown in capital letters above the heading. Plain text, no character counter. |
 | **Heading** | Optional. Max 50 characters. |
-| **Heading Level** | Select: H1 (page title hidden) / H2 (page title shown) |
+| **Heading Level** | Select: "H1: Use as the page's main heading (when the page title is hidden)" / "H2: Section heading (default)". Option wording updated in v3.0. |
 | **Image** | Required image entity |
 | **Caption** | Optional image caption. Max 90 characters. |
 | **Subheading** | Optional. Max 50 characters. |
@@ -269,8 +308,9 @@ Like Portrait but with a wide landscape image. Drupal machine name: `content_spo
 | Drupal Field Label | Notes |
 |---|---|
 | **Administrative label** | Internal block title |
+| **Overline** | Optional. Added in v3.0. A few words shown in capital letters above the heading. Plain text, no character counter. First field after Administrative label. |
 | **Heading** | Optional. Max 80 characters. |
-| **Heading Level** | Select: H1 (page title hidden) / H2 (page title shown) |
+| **Heading Level** | Select: "H1: Use as the page's main heading (when the page title is hidden)" / "H2: Section heading (default)". Option wording updated in v3.0. |
 | **Subheading** | Optional. Max 50 characters. |
 | **Content** | Required rich text body. Max 600 characters. |
 | **Caption** | Optional image caption. Max 90 characters. |
@@ -331,6 +371,7 @@ An accessible audio player for a single audio file. Added in v2.26. Audio previo
 | **Administrative label** | Internal block title |
 | **Audio file** | Required. Audio media entity via the Media Library. Accepts `mp3`, `wav`, `aac`, up to 20 MB. |
 | **Audio label** | Optional text shown above the player. Defaults to "Listen to this content". |
+| **Transcription** | Optional rich text. Added in v3.0. The full text of the audio (what is said, who is speaking, meaningful sounds) so people who cannot hear it still get the content. Visitors open it with a Transcript button below the player. |
 
 Flat form, no tabs. Unlike most blocks it has **no Theme and no Padding Options** field.
 
@@ -450,6 +491,7 @@ The platform's custom card collection block. Displays a set of manually authored
 | **Administrative label** | Internal block title |
 | **Custom Cards Component Title** | Optional heading above the cards. Max 50 characters. |
 | **Cards** | Paragraph sub-items — each card is a `custom_card` paragraph |
+| **Card size** | Select: Small *(default)* / Large. Added in v3.0. Small is the size Custom Cards always used; Large gives bigger cards. |
 | **Padding Options** | See above |
 
 *No Theme/color field on this block — card styling is determined by the individual card paragraph items.*
@@ -478,30 +520,54 @@ Views blocks are configured entirely in the Layout Builder — site administrato
 
 ---
 
+### ✅ Views
+
+Reworked in v3.0. The single legacy "View" block, and the older Calendar List, Post feed, Profile Directory, and Resource View picker tiles, are gone from the picker. They are replaced by one Views block type per content type and display, all opened from a single **Views** entry under **Dynamic Content** in the block picker.
+
+**How editors add one:** Add block, then **Views** (Dynamic Content). A first step asks two questions, **I Want To Show** (content type) and **As** (display), then **Continue** opens the configure form for the matching block. The form's title names the block, for example "Create Posts - Card Grid View".
+
+| I Want To Show | As | Block type label (machine name) |
+|---|---|---|
+| Posts | Card Grid / List / Condensed | Posts - Card Grid View (`post_card`), Posts - List View (`post_list_item`), Posts - Condensed View (`post_condensed`) |
+| Events | Card Grid / List / Condensed | Events - Card Grid View (`event_card`), Events - List View (`event_list_item`), Events - Condensed View (`event_condensed`) |
+| Pages | Card Grid / List / Condensed | Pages - Card Grid View (`page_card`), Pages - List View (`page_list_item`), Pages - Condensed View (`page_condensed`) |
+| Profiles | Card Grid / List / Condensed | People - Card Grid View (`profile_card`), People - List View (`profile_list_item`), People - Condensed View (`profile_condensed`) |
+| Resources | Card Grid / Portrait Grid / List / Condensed | Resources - Card Grid View (`resource_card`), Resources - Portrait Grid View (`resource_portrait_grid`), Resources - List View (`resource_list_item`), Resources - Condensed View (`resource_condensed`) |
+
+The display is fixed by the block type, so there is no display-mode choice inside the configure form. To change from Card Grid to List, add a new block.
+
+Every Views block shares this form:
+
+| Drupal Field Label | Notes |
+|---|---|
+| **Instructions** | Read-only help text at the top of the form |
+| **Administrative label** | Internal block title |
+| **View Heading** | Optional. Shown above the list. Leave blank for no heading. 50-character recommended length. |
+| **Links** | Optional. Up to three link rows (Link 1 to Link 3) shown below the list, for example "View all news." Not on Resources Views blocks. |
+| **View Parameters** | The Views settings, on four tabs: General; Tags, sorting & pinned; Results & filters; Display options. Card size is on Display options for Card Grid blocks. See `references/views-reference.md`. |
+| **Padding Options** | See above |
+
+**Placement:** Card Grid, Portrait Grid, and Condensed go in any content region. List goes only in wide regions (full width, or the 70% column of a two-column section), not the 30% sidebar or 50/50 and 33/33/33 columns. If nothing can be placed in a region, the step says "No Views blocks can be placed in this region." Listing blocks can be made reusable and appear in the Reusable blocks list.
+
+**Existing content:** a deploy step moved existing View, Post feed, Calendar List, Profile Directory, and Resource View blocks onto the matching new block type in place. Profile Directory blocks became People - Card Grid View with small cards and department, email, and phone switched on.
+
+---
+
 ### ✅ Event Calendar
 
-A calendar-style event display block (distinct from the Views-based event listing).
+A calendar-style event display block (distinct from the Views block for events).
 
 | Drupal Field Label | Notes |
 |---|---|
 | **Administrative label** | Internal block title |
 | **Event Calendar Title** | Heading above the calendar |
-| **Links** | CTA links (paragraph sub-items) |
-| **Basic params** | Custom field — stores event calendar filter configuration |
+| **Links** | Up to three link rows (Link 1 to Link 3). As of v3.0 these are plain link rows instead of "Add paragraph" sub-items. |
+| **Basic params** | Custom field: stores event calendar filter configuration |
 
-**Implementation note:** This block's search-as-you-type and month-navigation refresh are driven by a bespoke JS + custom `/events-calendar` AJAX controller — not the standard Views exposed-filter AJAX pipeline used by the other View block modules. See `references/views-reference.md` → Exposed Filters for the accessibility implication.
+**Implementation note:** This block's search-as-you-type and month-navigation refresh are driven by a bespoke JS + custom `/events-calendar` AJAX controller, not the standard Views exposed-filter AJAX pipeline used by the other View block modules. See `references/views-reference.md` → Exposed Filters for the accessibility implication.
 
 ---
 
-### ✅ Resource View
+### Resource View (removed from the picker in v3.0)
 
-A Views-powered resource listing block. This is a wrapper around the `ys_views_content_resources` Views configuration.
-
-| Drupal Field Label | Notes |
-|---|---|
-| **Administrative label** | Internal block title |
-| **View Heading** | Heading above the resource listing |
-| **View Resource Params** | Custom field — stores JSON-encoded filter configuration for the View |
-| **Padding Options** | See above |
-
-*For available display formats, sort options, and filter options, see `references/views-reference.md` → `ys_views_content_resources` section.*
+The old Resource View block (`resource_view`) is no longer in the block picker. Use **Views** with I Want To Show: Resources instead. A v3.0 deploy step moved existing Resource View blocks onto the matching Resources Views block, and every option it offered kept the same label. The block type still exists in config as a safety net until a later cleanup.

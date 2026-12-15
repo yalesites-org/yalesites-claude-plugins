@@ -11,9 +11,10 @@ Views is the most complex and powerful feature on the YaleSites platform. It dyn
 The workflow is:
 1. Go to the page in Layout Builder ("Edit Layout and Content")
 2. Click "+" to add a block
-3. Find and select the Views block you want (from `ys_views_basic` or `ys_views_content_resources`)
-4. Configure filters, sorting, display options, and exposed filters directly in the block configuration panel that appears
-5. Save the block and the layout
+3. Under **Dynamic Content**, select **Views** (one entry covers every content type since v3.0)
+4. Answer **I Want To Show** (content type) and **As** (design), then click **Continue**
+5. Configure tags, sorting, pinned items, result content, visitor filters, and display options on the block form's tabs
+6. Save the block and the layout
 
 This means Views is more accessible than in standard Drupal — editors configure it through a guided block form rather than the full Views admin UI. The tradeoff is that the options available are those surfaced by the YaleSites platform team through that form.
 
@@ -31,88 +32,137 @@ Views is a core Drupal module that lets you build database queries through a UI 
 
 ---
 
-## The Two Views Modules
+## The Views Block (`ys_views_basic`)
 
-YaleSites ships two custom Views modules. Each surfaces a custom block form in the Layout Builder — editors configure the View by filling out this form, not through a traditional Drupal Views admin.
+Since v3.0, one module, `ys_views_basic`, serves every Views block content type: Posts, Events, Pages, Profiles, and Resources. Resources used to have their own block (`ys_views_content_resources`); v3.0 folded them into the same Views block and removed the old Resources block from the block picker. Existing Resources blocks were moved onto the new block types automatically. The old module still exists in code but editors no longer see it.
+
+Under the hood each (content type, design) pair is its own block type (for example `post_card`, `event_list_item`, `profile_condensed`, `resource_portrait_grid`), 16 in all. Editors never pick those directly. They pick one **Views** entry and answer two questions.
+
+The **Event Calendar** block is separate. It is not part of the Views step and keeps its own form.
 
 ---
 
-### `ys_views_basic` — What Users See in the Block Form
+### Step 1: Add the block and answer two questions
 
-This block lets users select a content type, display format, sort order, item limit, and optional filters. Here are the exact labels and options as they appear:
+In Layout Builder, click **Add block**, open **Dynamic Content**, and select **Views**. A short step asks:
 
-**Step 1 — Select Content Type:**
+- **I Want To Show**: the content type
+- **As**: the design
 
-| Label shown | What it displays |
+Then click **Continue** to open the block form.
+
+| I Want To Show | As (design options) |
 |---|---|
-| **Posts** | Post content type nodes |
-| **Events** | Event content type nodes |
-| **Pages** | Page content type nodes |
-| **Profiles** | Person/profile content type nodes |
+| **Posts** | Card Grid, List, Condensed |
+| **Events** | Card Grid, List, Condensed |
+| **Pages** | Card Grid, List, Condensed |
+| **Profiles** | Card Grid, List, Condensed |
+| **Resources** | Card Grid, Portrait Grid, List, Condensed |
 
-**Step 2 — Select Display Format** (options change per content type):
+**Region-aware options:** the step only offers designs that can go in the region you clicked. List is allowed in full-width sections and the wide (70%) column only. It is not offered in the 30% sidebar or in 50/50 or 33/33/33 columns. Card Grid, Portrait Grid, and Condensed go anywhere.
 
-| Content Type | Available Display Options |
-|---|---|
-| Posts | Post Card Grid, Post List, Condensed |
-| Events | Event Card Grid, Event List, Condensed |
-| Pages | Page Grid, Page List, Condensed |
-| Profiles | Profile Grid, Profile List, Directory Grid, Condensed |
+**Removed in v3.0:** the Profiles **Directory Grid** design. Existing directory blocks became Profiles Card Grid blocks with **Small** cards and Department, Email, and Phone turned on, which reproduces the old look. Design names also lost their content-type prefix ("Post Card Grid" is now "Card Grid").
 
-**Sort options** (also content-type specific):
+---
+
+### Step 2: The block form tabs
+
+The block form has four tabs, in this order (v3.0 order):
+
+1. **General**
+2. **Tags, sorting & pinned**
+3. **Results & filters**
+4. **Display options**
+
+The tabs work as accessible tabs: arrow keys move between them, and on/off options are announced as switches.
+
+#### General
+
+- Heading for the block
+- **Header links** (up to three optional links, collapsed by default)
+- **Reusable Block** toggle and **Reusable Block title**
+
+#### Tags, sorting & pinned
+
+**Tag filters** (hidden from visitors, always applied):
+- **Only show content tagged** with an **Any / All** switch ("Show content tagged with Any/All of these")
+- **Hide content tagged** with its own **Any / All** switch. With All, only items that carry every chosen tag are hidden. With Any, items with any chosen tag are hidden. Older blocks keep hiding on Any.
+- The Any/All switch turns on once two or more tags are picked.
+
+**Sort by** (content-type specific):
 
 | Content Type | Sort Options |
 |---|---|
 | Posts | Publish Date - newer first / Publish Date - older first |
-| Events | Event Date - newer first / Event Date - older first |
+| Events | Event Date - soonest first (default) / Event Date - latest first |
 | Pages | Title - A-Z / Title - Z-A |
 | Profiles | Last Name - A-Z / Last Name - Z-A |
+| Resources | Published Date - newer first / Published Date - older first |
 
-**Display quantity:**
-- Specific number of items (default: 10)
-- All items (no limit)
-- Paged (with pagination controls)
+Events with the same start date list by title A to Z, so the order stays fixed across page loads and pager pages.
 
-**Field display options** (checkboxes to show/hide per card):
-- Show Thumbnail (on by default)
-- Show Categories
-- Show Tags
-- *Events only:* Hide "Add to Calendar"
-- *Posts only:* Show Eyebrow
+**Pinned items:**
+- **Highlight pinned items**: shows a small label on each pinned item in this block.
+- **Pinned-item label**: the label text. Defaults to "Pinned".
+- Editors pin an item in its Manage Settings under Publishing Settings ("Pin to the beginning of list").
+- For Posts, Pages, Profiles, and Resources, pinned items always come first, whether or not Highlight pinned items is checked. This is intended behavior.
+- For Events, a pinned event comes first only when Highlight pinned items is checked. Otherwise events follow date order.
+- Several pinned items follow the Sort by setting among themselves.
 
-**Exposed filter options** (make filters visible to site visitors):
-- Category filter (for Posts, Events, Pages) — or **Affiliation** filter for Profiles
-- Audience filter
-- Custom Vocabulary filter
-- Search (full-text)
-- Year filter (Posts only)
+#### Results & filters
 
-**Other options:**
-- Include/exclude specific taxonomy terms
-- Offset (skip first N results)
-- Pin sticky content to top (with configurable "Pinned" badge label)
-- Include or exclude the current page's node from results
+**Result content** (what shows on each result; does not change which content is pulled in):
+- **Show Categories** (Profiles: **Show Affiliations**; Resources: **Show Category**)
+- **Show Tags** (not on Resources Condensed)
+- **Show thumbnail image** (Card Grid and List only; Resources call it **Show Teaser Image**)
+- *Posts:* **Post options**: Show post teaser lead-in
+- *Events:* **Event options**: Hide Add to Calendar link
+- *Profiles (Card Grid and List only):* **People options**: Show Department, Show Email, Show Phone, Show Pronouns
+- *Resources (not Condensed):* **Resource options**: Show Teaser Text, Show Discipline, Show Journal/Publication Name, Show Journal/Publication Issue, Show Authors, Show Publish Date
+
+When adding a new block in the Add block dialog, an example preview card shows beside these options and updates as you change them. It does not show in the narrow side panel.
+
+**Filters for visitors** (controls visitors use on the published page):
+- **Show Search**
+- **Show Category** (Profiles: **Show Affiliation**; Resources: **Show Category Filter**)
+- **Show [custom vocabulary name]**
+- **Show Audience**
+- *Posts:* **Show Year**
+- *Events:* **Show Event Type**
+- *Resources:* **Show Year**, **Show Academic Year**, **Show Discipline**, **Show Areas of Study**, **Show Geographic Areas**
+
+Filter settings:
+- **Category Filter Label**: custom label for the category filter (default "Category")
+- **Limit choices to**: pick a parent term so the category dropdown only offers its child terms. This does not hide any content from the list.
+- **Filter by [custom vocabulary] Parent Term**: same idea for the custom vocabulary filter
+- Terms the block hides with "Hide content tagged" are left out of visitor dropdowns automatically, since picking one would always return nothing.
+
+**Keyword search** (when Show Search is on):
+- Posts, Events, Pages, Profiles: **Which content fields are included in keyword search?**
+  - **Fields shown in results** (default): searches the fields the block currently displays.
+  - **All searchable fields**: also searches relevant fields that are not displayed. Shows a "Search hidden content" warning, because results may not show the matching text. Recommended off unless needed.
+  - An **Included in search** list shows which fields are searched. The scope choice only appears when the two scopes would differ for that content type.
+- Posts and Events search also matches category names. Tags (and, for Profiles, affiliations) are not searched.
+- Resources: **Search Fields** checkboxes (Title, Teaser Text, Teaser Title, Journal/Publication Name, Authors). At least one is required. Authors matches profile authors and non-affiliated author names.
+
+#### Display options
+
+- *Events:* **Event Time Period**: Future Events (default), Past Events, All Events. Sits at the top of this tab.
+- **How many items to show**: Display all items / Limit to / Pagination after
+- **Items** (or **Items per Page** with pagination). Default 10.
+- **Skip the first results**: hide the first N matching results
+- **Card size**: Large (default) or Small. Card Grid of Posts, Events, Pages, and Profiles only (not Resources). Sets how big each card is, not a fixed count per row; the region the block sits in decides how many fit.
+- **Include the current page**: when the block is on a content page, include that page in the results instead of excluding it
 
 ---
 
-### `ys_views_content_resources` — Resources Listings
+### Behavior notes (v3.0)
 
-This module is dedicated to **Resources** content type listings. It has its own block form with:
-
-**Display formats:** Card Grid, Portrait Grid, List, Condensed
-
-**Sort options:** Published Date - newer first / Published Date - older first
-
-**Exposed filter options:**
-- Category filter
-- Custom Vocabulary filter
-- Audience filter
-- Search (full-text)
-- Year filter
-
-**Field display options:**
-- Show Thumbnail (on by default)
-- Show Category
+- **Several Views blocks on one page** each keep their own settings, filters, and pager. Paging or filtering one block does not change another.
+- **Filters and pagers update without a full page reload** (AJAX), and clicking a pager link no longer jumps the reader to the top of the block.
+- **Future-dated posts** stay out of Views until their Publish Date, pinned posts included. The post page itself is live once published. Since v3.0 the Publish Date field has help text explaining this, and saving a published post with a future date shows a status message: "This post is published, but it will not appear in Views until its Publish Date, [date]."
+- **Reusable Views blocks:** a Views block saved with **Reusable Block** on shows under **Add block > Reusable blocks**, for all five content types. In that list, Profiles blocks show as "People" (for example "People - Card Grid View").
+- **Migrated blocks:** older Post Feed, Calendar List, Directory, and earlier View blocks were converted to the new Views block types automatically. Migrated Post Feed and Calendar List blocks keep showing no pictures, as before.
 
 ---
 
@@ -170,12 +220,16 @@ Determines the order results appear:
 
 Multiple sort criteria can be stacked — e.g., "sticky first, then newest."
 
+**On YaleSites Views blocks:** pinned (sticky) items always come first for Posts, Pages, Profiles, and Resources. Events only put pinned items first when **Highlight pinned items** is checked. See the Tags, sorting & pinned tab above.
+
 ### Pager
 Controls how many results show and whether there's pagination:
 - **Display a specified number of items** — show exactly N (no pagination)
 - **Paged output** — standard pagination (Next/Prev links)
 - **Infinite scroll / Load more** — if configured via module
 - **Mini pager** — compact page number display
+
+**On YaleSites Views blocks** the choices are **Display all items**, **Limit to**, and **Pagination after** (full pager). Pager links load the next page in place (AJAX) without scrolling the reader to the top, and each block on a page pages on its own.
 
 ---
 
@@ -186,20 +240,21 @@ Controls how many results show and whether there's pagination:
 **Used for:** Homepage news teaser, department news sidebar
 
 **In the Layout Builder block form:**
-- Content type: **Posts**
-- Display: **Post Card Grid** (or Post List for a sidebar)
+- I Want To Show: **Posts**
+- As: **Card Grid** (List is not offered in a 30% sidebar; use Card Grid or Condensed there)
 - Sort: **Publish Date - newer first**
-- Number of items: 3 or 6
+- How many items to show: **Limit to** 3 or 6
 
 ### Upcoming Events Listing
 
 **Used for:** Events page, homepage events section
 
 **In the Layout Builder block form:**
-- Content type: **Events**
-- Display: **Event Card Grid** or **Event List**
-- Sort: **Event Date - older first** (soonest upcoming events appear first)
-- Optionally enable the Category filter for user-facing filtering
+- I Want To Show: **Events**
+- As: **Card Grid** or **List**
+- Sort: **Event Date - soonest first** (the default for new Events blocks since v3.0)
+- Event Time Period: **Future Events** (default, on the Display options tab)
+- Optionally turn on **Show Category** or **Show Event Type** for visitor filtering
 
 **Note:** The `ys_localist` module can sync external Localist events into Drupal Event nodes, which then appear in the Events View automatically.
 
@@ -208,20 +263,20 @@ Controls how many results show and whether there's pagination:
 **Used for:** People, faculty, and staff listing pages
 
 **In the Layout Builder block form:**
-- Content type: **Profiles**
-- Display: **Profile Grid**, **Profile List**, or **Directory Grid** (Directory Grid is specifically designed for people listings with headshots)
+- I Want To Show: **Profiles**
+- As: **Card Grid**, **List**, or **Condensed**. Directory Grid was removed in v3.0. For a directory look, use Card Grid with **Card size** Small and turn on Show Department, Show Email, and Show Phone under People options.
 - Sort: **Last Name - A-Z**
-- Optionally enable the **Affiliation** filter (not "Category" — for Profiles, the filter is called Affiliation and uses the `affiliation` taxonomy vocabulary)
+- Optionally turn on **Show Affiliation** (not "Category". For Profiles, the filter is called Affiliation and uses the `affiliation` taxonomy vocabulary)
 
 ### Resource Library
 
 **Used for:** Publications, reports, tools — any tagged document library
 
-**Use `ys_views_content_resources`:**
-- Content type is always **Resources** (this module only handles Resources)
-- Display: **Card Grid**, **Portrait Grid**, **List**, or **Condensed**
+**In the Layout Builder block form (same Views block as other types since v3.0):**
+- I Want To Show: **Resources**
+- As: **Card Grid**, **Portrait Grid**, **List**, or **Condensed**
 - Sort: **Published Date - newer first**
-- Optionally enable Category, Audience, Custom Vocabulary, Search, and/or Year filters
+- Optionally turn on Search (pick its **Search Fields**), Category, Audience, Custom Vocabulary, Year, Academic Year, Discipline, Areas of Study, and/or Geographic Areas filters
 
 ---
 
@@ -249,7 +304,7 @@ Exposed filters turn View filters into user-facing controls. In YaleSites:
 
 **Exposed filter form placement:** By default, Drupal renders exposed filters above the results. On YaleSites, the placement is templated — typically above the content grid. The form submits with a page reload (standard Drupal) unless AJAX is enabled.
 
-**AJAX mode:** When enabled, filters update results without a full page reload. This improves UX but adds complexity. Confirm whether `ys_views_basic` or `ys_views_content_resources` has AJAX enabled for the specific display before advising on behavior.
+**AJAX mode:** When enabled, filters update results without a full page reload. All Views block types (Posts, Events, Pages, Profiles, Resources) have AJAX on. Since v3.0, filtering one Views block no longer carries its filter values into another Views block on the same page, and a block's own selections can be cleared.
 
 **Event Calendar auto-refresh (bespoke, not standard Views AJAX):** The Event Calendar block's `/events-calendar` display auto-refreshes on search-as-you-type (debounced ~500ms, needs 3+ characters) and on month-navigation clicks. This is implemented via a bespoke JS + custom `/events-calendar` AJAX controller, not the standard Views exposed-filter AJAX pipeline the other view blocks use — don't assume taxonomy/select-filter behavior confirmed on other displays automatically carries over here without checking.
 
@@ -262,11 +317,11 @@ Exposed filters turn View filters into user-facing controls. In YaleSites:
 A Views block display can be placed in the Layout Builder like any other block:
 
 1. In Layout Builder, click "+"
-2. Search for the View name
-3. Select the block display
-4. Optionally configure per-instance overrides (some Views expose override options)
+2. Under **Dynamic Content**, select **Views**
+3. Answer **I Want To Show** and **As**, then click **Continue**
+4. Configure the block form
 
-**Important limitation:** Views blocks placed in Layout Builder cannot have their filters configured per-placement. The filter configuration is global to that View/display. If you need a "Posts tagged with Category A" block and a "Posts tagged with Category B" block, you need either two separate Views displays, or a contextual filter (see below).
+**Per-placement settings:** each YaleSites Views block stores its own settings (tags, sort, filters, display options), so a "Posts tagged A" block and a "Posts tagged B" block are just two Views blocks with different tag filters. Each renders in isolation, so several Views blocks on one page do not affect each other. Standard Drupal Views block displays placed from Structure → Views do not work this way; their filters are global to the display.
 
 ---
 
@@ -338,7 +393,9 @@ Column order:
 | 6 | Tags, Audience, Custom Vocab |
 | 7 | Type-specific: Category (Page, Post), Event Category, Resource Category, Affiliation (Profile) |
 
-**Future-dated Posts (v2.26 fix):** Posts with a publish date in the future no longer appear in Post feeds or View blocks before that date. Posts dated today still show. Events are unaffected by this change.
+**Future-dated Posts (v2.26 fix):** Posts with a publish date in the future no longer appear in Post feeds or View blocks before that date. Posts dated today still show. Events are unaffected by this change. Since v3.0 the Publish Date field explains this and saving a published post with a future date shows a status message (see Behavior notes above).
+
+**CSV Import (v3.0) ⚠️:** Manage Posts and Manage Events gained a **CSV Import** button (with preview and a sample CSV), importing as drafts. The Posts export gained a Publish Date column after Title, and the Events export gained Start, End, and event content columns, so the column table above is not exact for those two types. Source: PR descriptions, not checked against the export config.
 
 ---
 
@@ -348,8 +405,8 @@ All Views configuration for site editors and administrators happens in the Layou
 
 1. Navigate to a page and click "Edit Layout and Content" in the second toolbar
 2. Click "+" to add a block
-3. Search for and select the Views block (from `ys_views_basic` or `ys_views_content_resources`)
-4. Configure the View's options in the block configuration panel
+3. Under **Dynamic Content**, select **Views**, answer **I Want To Show** and **As**, and click **Continue**
+4. Configure the View's options on the block form tabs (General; Tags, sorting & pinned; Results & filters; Display options)
 5. Save the block and the layout
 
 **Platform administrators** (Drupal super-admins, not typical site admins) do have access to the standard Views admin at Structure → Views for platform-level maintenance. But this is not the configuration path for editors or typical site builders on YaleSites.
