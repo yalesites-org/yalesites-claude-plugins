@@ -12,7 +12,7 @@ never present a suggestion as free when it is not.
 | Long body HTML with `<div>` wrappers, inline `<img>`, embedded `<iframe>` | `basic_html` strips all of it | Rebuild as components. This is the single largest cost driver on a page-heavy site. Estimate per page, not in aggregate. `ys_migrate_onha`'s `BodyToLayoutBuilder` shows automation is possible, per-site and with custom code. |
 | Deep sub-navigation (3+ levels) | Editors administer items in `main` and two utility menus only | Flatten, or use the book/collection feature on `page` for a nested section. Needs an IA decision before migration, not during. |
 | Multiple custom navigation systems | Seven fixed menus | Map onto `main` plus the utility menus; anything left over becomes in-page navigation (Quick Links, Link Grid). |
-| One-off bespoke page layouts | Six layouts with per-region allow-lists | Rebuild with the nearest layout. Homepages are almost always the one genuinely custom page — scope it separately from the content pages. |
+| One-off bespoke page layouts | Seven layouts (five an editor can choose) with per-region allow-lists | Rebuild with the nearest layout. Homepages are almost always the one genuinely custom page: scope it separately from the content pages. |
 | Translated content | No language module is installed at all | **Hard stop.** There is no target. Escalate before any other scoping. |
 | Comments / forums / discussion | Modules absent | Not migrating. Confirm the site owner is fine losing the archive, or export it separately. |
 | A large people directory | `profile` fits, but has no biography field | Structured fields via the shipped Profile CSV importer; every bio is a Layout Builder rebuild. Split the estimate accordingly. |

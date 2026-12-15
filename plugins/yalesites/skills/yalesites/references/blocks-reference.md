@@ -543,7 +543,7 @@ Every Views block shares this form:
 | **Instructions** | Read-only help text at the top of the form |
 | **Administrative label** | Internal block title |
 | **View Heading** | Optional. Shown above the list. Leave blank for no heading. 50-character recommended length. |
-| **Links** | Optional. Up to three link rows (Link 1 to Link 3) shown below the list, for example "View all news." Not on Resources Views blocks. |
+| **Header links** | Optional. Up to three link rows (Link 1 to Link 3) shown under the heading, above the results, for example "View all news." Not on Resources Views blocks. |
 | **View Parameters** | The Views settings, on four tabs: General; Tags, sorting & pinned; Results & filters; Display options. Card size is on Display options for Card Grid blocks. See `references/views-reference.md`. |
 | **Padding Options** | See above |
 

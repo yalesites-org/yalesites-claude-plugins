@@ -111,14 +111,17 @@ For the full list of each block's design options, read `references/blocks-refere
 
 ## Layout Builder — Section Layouts
 
-Within the Main Content Area, editors can create **sections** with different column layouts. Each section is one of four layout types (defined in `ys_layouts`):
+Within the Main Content Area, editors can create **sections** with different column layouts. Each section is one of five layout types an editor can choose (defined in `ys_layouts`, plus core's one-column layout):
 
 | Layout | Machine name | Regions |
 |---|---|---|
-| **Full width (1 column)** | `ys_layout_banner` | `content` |
+| **One column (full width)** | `layout_onecol` | `content` |
 | **Two column 70/30** | `ys_layout_two_column` | `content` (70%), `sidebar` (30%) |
+| **Two column 30/70** (new in v3.0) | `ys_layout_two_column_30_70` | `sidebar` (30%), `content` (70%) |
 | **Two column 50/50** | `ys_layout_two_column_50_50` | `content_primary`, `content_secondary` |
 | **Three column 33/33/33** | `ys_layout_three_column_33_33_33` | `content_primary`, `content_secondary`, `content_tertiary` |
+
+Two more layouts are structural and never offered in a picker: `ys_layout_banner` (the locked Banner section) and `ys_layout_page_meta` (the Title and Metadata section). Not every content type gets every layout: posts get one column and 50/50 (below the Content Section), profiles get one column, 70/30 and 30/70.
 
 Section padding (top/bottom spacing) is configurable per section via the section settings gear. Options: Default, No top padding, No bottom padding, No padding (top and bottom). Adjacent sections can be visually connected by removing bottom padding on the first and top padding on the second.
 
@@ -127,12 +130,12 @@ The platform uses `layout_builder_restrictions_by_region` to control which block
 
 **Current restrictions for Views listing blocks** (as of the Views Block Rework epic):
 
-| Display Mode | Full Width | 70% col | 30% sidebar | 50/50 | 33/33/33 |
+| Display Mode | Full Width | 70% col (70/30 or 30/70) | 30% sidebar | 50/50 | 33/33/33 |
 |---|---|---|---|---|---|
 | **Card Grid** | yes | yes | yes | yes | yes |
 | **List** | yes | yes | no | no | no |
 | **Condensed** | yes | yes | yes | yes | yes |
-| **Directory** *(profiles only)* | yes | yes | no | no | no |
+| **Portrait Grid** *(Resources only)* | yes | yes | yes | yes | yes |
 | **Calendar** *(events only)* | yes | no | no | no | no |
 
 ---
@@ -167,7 +170,7 @@ Each block in the Layout Builder exposes a **"Theme"** field — a color swatch 
 - Layout variants (e.g., image left/right, column count)
 - Content/text fields
 - Whether optional elements appear (images, links, badges, overlays)
-- Font family (within 3 Yale-approved combinations — see Site Settings)
+- Heading font and numeral style (sitewide, in Site Settings)
 
 ### What editors CANNOT control:
 - Font size (set by design tokens)
@@ -175,13 +178,13 @@ Each block in the Layout Builder exposes a **"Theme"** field — a color swatch 
 - Arbitrary HTML injection into most blocks
 - Moving blocks between Banner and Main Content regions
 
-### Font Family Settings
-In Site Settings, editors can choose from three Yale-approved font combinations:
-- **YaleNew / Mallory** (default)
-- **Mallory / Mallory**
-- **YaleNew (old numbers variant) / Mallory** *(coming soon in next release)*
+### Font Settings
+Since v3.0, the Look and feel tab of Site Settings has three font controls (they replaced the single Font Pairing choice):
+- **Heading font:** Yale New (default) or Mallory
+- **Heading numeral style:** Old-Style or Lining
+- **Body numeral style:** Old-Style or Lining
 
-These are the only font options available. Font size is not customizable — it is set by the design token system.
+Body text is always Mallory. Font size is not customizable: it is set by the design token system. See `references/settings-reference.md` for details.
 
 ---
 
@@ -249,11 +252,9 @@ Views are configured **entirely within the Layout Builder**. Site Administrators
 3. Configure the View's content type, display format, sort, filters, and item count directly in the block form
 4. Save the block
 
-**The two View block modules:**
-- **ys_views_basic** — for Posts, Events, Pages, and Profiles listings
-- **ys_views_content_resources** — for Resources listings only
+**One Views entry (v3.0):** the block picker has a single **Views** tile under Dynamic Content. The editor answers **I Want To Show** (Posts, Events, Pages, Profiles, Resources) and **As** (a display), clicks **Continue**, and gets the form for one of 16 Views block types. All of them, Resources included, are built on `ys_views_basic`. The older `ys_views_content_resources` module and its Resource View block are no longer in the picker; existing blocks were converted in place on deploy.
 
-**Content type labels in the Views block form:** Posts, Events, Pages, Profiles (not "Person"), Resources. These are the exact labels users see — never refer to content types by their Drupal machine names (post, event, page, profile, resource) when helping users.
+**Content type labels in the Views block form:** Posts, Events, Pages, Profiles (not "Person"), Resources. These are the exact labels users see. Never refer to content types by their Drupal machine names (post, event, page, profile, resource) when helping users.
 
 ### Views Display Modes
 Each content type supports specific display modes. These are editor-facing labels (not Drupal machine names):
@@ -261,18 +262,14 @@ Each content type supports specific display modes. These are editor-facing label
 | Content Type | Display Modes |
 |---|---|
 | **Posts** | Card Grid, List, Condensed |
-| **Events** | Card Grid, List, Condensed, Calendar |
+| **Events** | Card Grid, List, Condensed (plus the separate Event Calendar block) |
 | **Pages** | Card Grid, List, Condensed |
-| **People** | Card Grid, List, Directory, Condensed |
-| **Resources** | (handled by `ys_views_content_resources`) |
+| **Profiles** | Card Grid, List, Condensed |
+| **Resources** | Card Grid, List, Condensed, Portrait Grid |
 
-The **Calendar** display mode for Events is a separate block content type (`event_calendar`). The **Directory** display mode for People is a grid/table format specific to profiles.
+The **Event Calendar** is a separate block content type (`event_calendar`) with its own picker tile. The old People **Directory** display is gone in v3.0: existing directory blocks became a Card Grid with Small cards and Department, Email and Phone turned on.
 
-**Block picker grouping** — Views listing blocks are grouped by content type in the Layout Builder picker:
-- Post Listings: Posts — Card Grid, Posts — List, Posts — Condensed
-- Event Listings: Events — Card Grid, Events — List, Events — Condensed, Events — Calendar
-- People Listings: People — Card Grid, People — List, People — Directory, People — Condensed
-- Page Listings: Pages — Card Grid, Pages — List, Pages — Condensed
+The Views block form has four tabs: General; Tags, sorting & pinned; Results & filters; Display options. Its **Header links** (up to three) show under the heading, above the results.
 
 ### Views Architecture (ys_views_basic)
 Internally, `ys_views_basic` uses:
@@ -393,8 +390,8 @@ Key custom modules (`web/profiles/custom/yalesites_profile/modules/custom/`):
 | `ys_layouts` | Layout Builder regions and layout types |
 | `ys_themes` | Global theme system, design tokens bridge |
 | `ys_toolbar` | Custom admin toolbars |
-| `ys_views_basic` | Simple Views blocks for listing content |
-| `ys_views_content_resources` | Advanced content resource Views |
+| `ys_views_basic` | The Views block: all 16 Views block types, Resources included |
+| `ys_views_content_resources` | Legacy Resources Views module; its block left the picker in v3.0 |
 | `ys_localist` | Localist events integration |
 | `ys_embed` | Third-party iframe embeds (via Media Library) |
 | `ys_servicenow` | ServiceNow integration |
@@ -548,10 +545,10 @@ In the Layout Builder, click the edit (pencil) icon on the block. Look for the c
 Go to the page's Manage Settings (`/edit`) and look at the **right sidebar**. If the sidebar is collapsed, click the gear icon to open it. Find "Menu settings," enable "Provide a menu link," select the correct menu, and save. You can also manage navigation directly at Content → Manage Main Menu in the top toolbar.
 
 **"How do I create a news listing page?"**
-In the Layout Builder, add a block and look for the Views block options. Choose a Views block from `ys_views_basic` or `ys_views_content_resources` and configure it in the block form. See `references/views-reference.md` for details on configuration options.
+In the Layout Builder, add a block and pick **Views** under Dynamic Content. Choose Posts under I Want To Show, pick a display under As, click Continue, and configure the block form. See `references/views-reference.md` for details on configuration options.
 
 **"Why can't I change the font or colors freely?"**
-Colors are limited to the Yale-approved palette in your site's theme. Font family can be changed in Site Settings (3 approved combinations), but font size is locked by the design system. This is intentional to maintain Yale brand consistency.
+Colors are limited to the Yale-approved palette in your site's theme. The heading font and numeral styles can be changed in Site Settings, but font size is locked by the design system. This is intentional to maintain Yale brand consistency.
 
 **"Where can I get training on YaleSites?"**
 The YaleSites team offers live Zoom training sessions — the best starting point is "Building with Blocks," which covers the Layout Builder hands-on. Sign up at https://yalesites.yale.edu/trainings. Browse all training topics at https://yalesites.yale.edu/training-catalog. For one-on-one help, attend Office Hours at https://yalesites.yale.edu/upcoming-events.

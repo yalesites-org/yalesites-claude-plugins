@@ -139,8 +139,6 @@ those lists are much shorter than the palette. So the mapping question is never
 it." Exact lists for `node.page.default`
 (`entity_view_mode_restriction_by_region.allowlisted_blocks`):
 
-| Layout / region | Components accepted |
-|---|---|
 In the rows below, **card/condensed listings** means the 11 blocks
 `{page,post,event,profile,resource}_card`, `{page,post,event,profile,resource}_condensed`
 and `resource_portrait_grid`; **list-view listings** means the 5
