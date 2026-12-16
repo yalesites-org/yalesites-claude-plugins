@@ -47,7 +47,7 @@ Show the plan to the user and get approval. If it holds four or more calls, put 
 
 ## Step 4: Build
 
-Hand the approved plan to a build session, or build it here with the `yalesites-page-build` Layout Builder recipes, pointed at `dev` instead of yalesites.yale.edu. Before the first change, record the node count and the newest node ID on `dev`. After the last, confirm the only new nodes are the ones the plan named. Then check each page logged out: it returns `200`, shows every example the plan named, and is linked from the index.
+Hand the approved plan to a build session, or build it here with the `yalesites-page-build` Layout Builder recipes, pointed at `dev` instead of yalesites.yale.edu. On `dev`, save each page as Published and edit an already published page in place, with no forward draft: this overrides page-build's draft-only save, since every visreg page must be published. Before the first change, record the count and the newest ID of nodes, taxonomy terms, media and users on `dev`. After the last, confirm the only new nodes, terms, media and users are the ones the plan named. Then check each page logged out: it returns `200`, shows every example the plan named, and is linked from the index.
 
 ## Step 5: Baselines and close-out
 
@@ -59,6 +59,6 @@ Run the `Visual regression (A/B)` workflow in `yalesites-automated-tests` with `
 - Tickets still blocked, and the release each waits for
 - Gaps found, and which became tickets
 - Specs or masks owed in `yalesites-automated-tests`
-- The `dev` node count before and after, and confirmation nothing else was left behind
+- The `dev` node, term, media and user counts before and after, and confirmation nothing else was left behind
 
 Mark Phase 9 `done` in the state file with the built and still-blocked counts in the note.
