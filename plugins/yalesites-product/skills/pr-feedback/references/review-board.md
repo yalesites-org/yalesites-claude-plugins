@@ -302,7 +302,7 @@ the board uses `title`.
 A unit with a `pr` and no questions still gets a page, in its place in the batch. The board adds
 one question for it when it loads: "Nothing on this PR needed your call", showing the unit's
 `status` and `notAsked`, with Approve, Request changes, and Comment as the options and none
-picked. So write `status` on every such unit, in plain words: what was tested and what passed,
+picked. It has no "Something else": that would only become a Comment ruling, which is already there. So write `status` on every such unit, in plain words: what was tested and what passed,
 because it is the only evidence that page shows. Do not write that question into the packet
 yourself. Before this, such a unit had no lead-in and only a ruling row after every other PR,
 which read as the last PR in the batch being skipped.
