@@ -8,7 +8,7 @@ Visual regression has two halves. Storybook stories ship with each feature. The 
 
 - Plan before building. Steps 1 to 3 are read-only. Step 4 builds only what the approved plan names.
 - Start Step 4 only after production and `dev` both run the release (the Gin toolbar's version bar, as in Phase 8's gate) and `dev` is free of leftover test content.
-- Log in with `terminus drush yalesites-platform.dev -- uli --name=mt927`, never uid 1.
+- Log in as your own account, never uid 1: `terminus drush yalesites-platform.dev -- uli --name=<your-netid>` (the same rule as Phase 8's "Shoot as a platform admin, not user 1").
 - Every page follows the visreg conventions: a one-column Page under `/blocks-for-visreg/<slug>` (or shared content under `/content-types/...`), published, linked from the `/blocks-for-visreg` index, with a heading per example that says what it shows.
 - No scratch nodes, terms, media, or users beyond what the plan names. A Layout Builder visit that leaves an unsaved draft gets discarded at `/node/<nid>/layout` before moving on.
 - Ticket comments and status changes wait for approval in chat, like every other board write in this skill.
@@ -51,7 +51,7 @@ Hand the approved plan to a build session, or build it here with the `yalesites-
 
 ## Step 5: Baselines and close-out
 
-Run the `Visual regression (A/B)` workflow in `yalesites-automated-tests` with `dev` as the baseline and a current multidev as the comparison, and confirm the new examples appear in the captures. For each ticket, draft a comment with the page path and the section position of each example (most of these tickets ask for it), show the batch, and only after approval post the comments and close the tickets. Close them here rather than moving them to `Done`: Phase 7 only closes `Done` tickets it can trace to a shipped PR, and these tickets have none, so they would pile up in its "Need your call" bucket.
+Run the `Visual regression (A/B)` workflow in `yalesites-automated-tests` with `dev` as the baseline and a current multidev as the comparison, and confirm the new examples appear in the captures for every page that already has a spec. A new `/blocks-for-visreg/<slug>` page has no spec yet (Step 3), so it gets no capture: check it logged out as in Step 4, close its ticket anyway, and list its spec as owed in Step 6. For each ticket, draft a comment with the page path and the section position of each example (most of these tickets ask for it), show the batch, and only after approval post the comments and close the tickets. Close them here rather than moving them to `Done`: Phase 7 only closes `Done` tickets it can trace to a shipped PR, and these tickets have none, so they would pile up in its "Need your call" bucket.
 
 ## Step 6: Report back
 
