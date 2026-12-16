@@ -64,7 +64,7 @@ Machine names seen in the picker: `text`, `accordion`, `divider`, `inline_messag
 | Text | `field_text` (editor), `field_style_variation` (default / emphasized), `field_padding_options` (default **no_padding**) |
 | Quote Callout | `field_text` (Quote), `field_caption` (Attribution), `field_style_alignment`, `field_style_variation` (bar / quote), `field_style_color` (one to six), `field_padding_options`, optional media |
 | Divider | `field_style_position` (left), `field_style_width` (100%), `field_padding_options` (default) |
-| Views blocks (`post_card` and the rest) | `field_heading` (**View Heading**, use it instead of a separate Text heading), `field_heading_links` (**Header links**, shown above the results), then the `group_user_selection` fields below |
+| Views blocks (`post_card` and the rest) | `field_heading` (**View Heading**, use it instead of a separate Text heading), `field_heading_links` (**Header links**, shown above the results; not on the Resources bundles `resource_card`, `resource_list_item`, `resource_condensed` and `resource_portrait_grid`), then the `group_user_selection` fields below |
 
 Padding option values: `default`, `no_top`, `no_bottom`, `no_padding`.
 

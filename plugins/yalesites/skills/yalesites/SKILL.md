@@ -136,7 +136,7 @@ The platform uses `layout_builder_restrictions_by_region` to control which block
 | **List** | yes | yes | no | no | no |
 | **Condensed** | yes | yes | yes | yes | yes |
 | **Portrait Grid** *(Resources only)* | yes | yes | yes | yes | yes |
-| **Calendar** *(events only)* | yes | no | no | no | no |
+| **Event Calendar** *(separate block, not a Views display mode)* | yes | no | no | no | no |
 
 ---
 
@@ -248,9 +248,10 @@ Content Collections are a secondary navigation system for sites that have sectio
 Views are configured **entirely within the Layout Builder**. Site Administrators do not have access to the standard Drupal "Structure → Views" admin screen. The workflow is:
 
 1. In the Layout Builder, click "+" to add a block
-2. Search for and select the View block you want
-3. Configure the View's content type, display format, sort, filters, and item count directly in the block form
-4. Save the block
+2. Pick the **Views** tile under Dynamic Content
+3. Choose **I Want To Show** (the content type) and **As** (the display), then click **Continue**
+4. Set the heading, tags, sort, pinned items, visitor filters and item count in the block form
+5. Save the block
 
 **One Views entry (v3.0):** the block picker has a single **Views** tile under Dynamic Content. The editor answers **I Want To Show** (Posts, Events, Pages, Profiles, Resources) and **As** (a display), clicks **Continue**, and gets the form for one of 16 Views block types. All of them, Resources included, are built on `ys_views_basic`. The older `ys_views_content_resources` module and its Resource View block are no longer in the picker; existing blocks were converted in place on deploy.
 
@@ -269,7 +270,7 @@ Each content type supports specific display modes. These are editor-facing label
 
 The **Event Calendar** is a separate block content type (`event_calendar`) with its own picker tile. The old People **Directory** display is gone in v3.0: existing directory blocks became a Card Grid with Small cards and Department, Email and Phone turned on.
 
-The Views block form has four tabs: General; Tags, sorting & pinned; Results & filters; Display options. Its **Header links** (up to three) show under the heading, above the results.
+The Views block form has four tabs: General; Tags, sorting & pinned; Results & filters; Display options. Its **Header links** (up to three) show under the heading, above the results. Resources Views blocks have no Header links field.
 
 ### Views Architecture (ys_views_basic)
 Internally, `ys_views_basic` uses:

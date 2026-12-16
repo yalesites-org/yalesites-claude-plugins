@@ -79,7 +79,7 @@ The tabs work as accessible tabs: arrow keys move between them, and on/off optio
 #### General
 
 - Heading for the block
-- **Header links** (up to three optional links, collapsed by default)
+- **Header links** (up to three optional links, collapsed by default; not on Resources Views blocks)
 - **Reusable Block** toggle and **Reusable Block title**
 
 #### Tags, sorting & pinned
