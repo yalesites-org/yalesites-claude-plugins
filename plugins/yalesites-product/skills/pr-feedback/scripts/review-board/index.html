@@ -429,7 +429,7 @@ function addRulingQuestions() {
     if (!u.pr?.ref || has(u)) return;
     // After the last question of any unit listed before this one, so packet order holds.
     let at = 0;
-    qs.forEach((q, i) => { if (units.indexOf(unitOf(q)) < k) at = i + 1; });
+    qs.forEach((q, i) => { const j = units.indexOf(unitOf(q)); if (j >= 0 && j < k) at = i + 1; });
     qs.splice(at, 0, rulingQuestion(u));
   });
 }

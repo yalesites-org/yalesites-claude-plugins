@@ -615,10 +615,12 @@ lines of its output, and run Step U3: this run owns the worktree now, and U3 rem
 (`Executable doesn't exist ... chromium_headless_shell-1248`). That is not the review browser
 from "Browsers" above: the repo's test tool launches its own, at the exact build its pinned
 Playwright version expects. Install it from inside the worktree, so the repo's own Playwright
-picks the build, then run the step again:
+picks the build, then run the step again. Shell variables do not carry between Bash calls, so
+set `W` to the literal worktree path here, as U1 does:
 
 ```bash
-(cd "$W" && npx playwright install chromium-headless-shell)   # or the browser the error names
+W=~/.claude/yalesites/pr-feedback/checkouts/yale-ui-cl-<N>-<sha7>   # literal path, as in U1
+(cd "$W" || exit 1; npx playwright install chromium-headless-shell)   # or the browser the error names
 ```
 
 This needs no OK, in a live run or in prep: it writes only to Playwright's own browser cache
