@@ -70,6 +70,11 @@ feature planning, and the docs and design-pass skills are no longer team plugins
   `@yalesites-org/claude-core-team` before merge
 - **`/external_plugins`** — Community plugins (not yet open for submissions)
 
+## Testing
+
+CI lints every skill and runs the skill script tests (no AI). Evals that call a real model
+are opt-in: `scripts/run-evals.sh --quick`. See [.github/EVALS.md](.github/EVALS.md).
+
 ## Shared writing standards
 
 `/standards` holds the canonical writing rules every skill that posts to GitHub follows:

@@ -6,3 +6,6 @@
 __pycache__/
 *.py[cod]
 .ruff_cache/
+
+# Eval run output (scripts/run-evals.sh)
+plugins/*/evals/results/
