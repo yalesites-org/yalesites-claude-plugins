@@ -141,8 +141,8 @@ def check_packet(packet):
     for n, u in enumerate(units, 1):
         out += check_unit(u, n)
     questions = packet.get("questions") or []
-    # Zero questions is valid when there are units: a unit whose brief held nothing
-    # still gets a lead-in and a ruling row (prep-mode.md, batch-mode.md).
+    # Zero questions is valid when there are units: the board adds a lead-in and a ruling
+    # question for a unit with a PR and no questions (review-board.md, "A PR with no questions").
     if not questions and not units:
         out.append("packet has no questions and no units.")
     for n, q in enumerate(questions, 1):
