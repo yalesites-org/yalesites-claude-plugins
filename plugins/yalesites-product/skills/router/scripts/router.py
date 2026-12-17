@@ -38,6 +38,9 @@ NEEDS_PRIORITY_DAYS = 30
 ROUTING_MD = Path(__file__).resolve().parents[2] / "ticket" / "references" / "routing.md"
 MARKER = "<!-- yalesites:router -->"
 GATE_LABEL = "awaiting-go"
+# Phase owners whose children get the `claude` label when they are handed off (their agent picks them up).
+CLAUDE_OWNERS = {"dblanken-yale"}
+CLAUDE_LABEL = "claude"
 BOARD_VIEWS = f"https://github.com/orgs/{ORG}/projects/{PROJECT}/views/"
 # The one Monday view on the YaleSites Board, grouped by the Stage field.
 MONDAY_VIEW = 28
@@ -248,6 +251,11 @@ def find_promotions(phases):
       blockedBy(first:20){{nodes{{number title url state repository{{nameWithOwner}} {STATUS_FRAGMENT}}}}}
       {STATUS_FRAGMENT}"""
     nodes = search_all(f'repo:{ORG}/{ISSUES_REPO} is:issue is:open in:body "phase:"', fields, include_prs=False)
+    # A finished phase child is closed, not just Done. Children left in Done get closed this run,
+    # and only those count as finished blockers alongside closed ones.
+    closures = [n for n in nodes if agent_field(n["body"], "phase") and board_status(n) == "Done"
+                and n["parent"] and n["parent"]["state"] != "CLOSED"]
+    closing = {n["number"] for n in closures}
     promos, gated, waiting = [], [], []
     for n in nodes:
         phase = agent_field(n["body"], "phase")
@@ -262,7 +270,7 @@ def find_promotions(phases):
         blockers = n["blockedBy"]["nodes"]
         if not blockers:
             continue  # nothing to wait on means a person parked it on purpose
-        open_blockers = [b for b in blockers if b["state"] != "CLOSED" and board_status(b) != "Done"]
+        open_blockers = [b for b in blockers if b["state"] != "CLOSED" and b["number"] not in closing]
         if open_blockers:
             continue
         if not n["parent"] or n["parent"]["state"] == "CLOSED":
@@ -286,12 +294,23 @@ def find_promotions(phases):
             gated.append({"issue": n, "phase": phase, "blockers": blockers, "gate": phases[phase]["gate"],
                           "owner": assignees[0] if assignees else phases[phase]["owner"]})
             continue
+        owner = assignees[0] if assignees else phases[phase]["owner"]
         promos.append({
             "issue": n, "phase": phase, "blockers": blockers,
             "assign": None if assignees else phases[phase]["owner"],
-            "owner": assignees[0] if assignees else phases[phase]["owner"],
+            "owner": owner,
+            "claude": owner in CLAUDE_OWNERS and CLAUDE_LABEL not in labels(n),
         })
-    return promos, gated, waiting
+    return promos, gated, waiting, closures
+
+
+def apply_closure(n):
+    """Close a phase child sitting in Done, so the next phase can start. Returns True if it reads back closed."""
+    gh("issue", "close", str(n["number"]), "-R", f"{ORG}/{ISSUES_REPO}", "--reason", "completed",
+       "--comment", f"Closed by the router: this phase is Done, and the next phase starts once it is closed.\n\n{MARKER}")
+    d = graphql("""query($n:Int!){repository(owner:"%s",name:"%s"){issue(number:$n){state}}}"""
+                % (ORG, ISSUES_REPO), n=n["number"])
+    return d["repository"]["issue"]["state"] == "CLOSED"
 
 
 def apply_promotion(p, phases):
@@ -300,15 +319,19 @@ def apply_promotion(p, phases):
        "--field", "Status", "--value", "To Do")
     if p["assign"]:
         gh("issue", "edit", str(n["number"]), "-R", f"{ORG}/{ISSUES_REPO}", "--add-assignee", p["assign"])
+    if p.get("claude"):
+        gh("issue", "edit", str(n["number"]), "-R", f"{ORG}/{ISSUES_REPO}", "--add-label", CLAUDE_LABEL)
     done = ", ".join(ref(b) for b in p["blockers"])
     body = (f"Moved {ref(n)} ({phases[p['phase']]['name']}) to To Do. "
-            f"`{p['owner']}` is up. Finished blockers: {done}.\n\n{MARKER}")
+            f"`{p['owner']}` is up{', tagged `claude`' if p.get('claude') else ''}. "
+            f"Finished blockers: {done}.\n\n{MARKER}")
     gh("issue", "comment", str(n["parent"]["number"]), "-R", f"{ORG}/{ISSUES_REPO}", "--body-file", "-",
        input_text=body)
     # read back
-    d = graphql("""query($n:Int!){repository(owner:"%s",name:"%s"){issue(number:$n){%s}}}"""
+    d = graphql("""query($n:Int!){repository(owner:"%s",name:"%s"){issue(number:$n){labels(first:30){nodes{name}} %s}}}"""
                 % (ORG, ISSUES_REPO, STATUS_FRAGMENT), n=n["number"])
-    return board_status(d["repository"]["issue"]) == "To Do"
+    issue = d["repository"]["issue"]
+    return board_status(issue) == "To Do" and (not p.get("claude") or CLAUDE_LABEL in labels(issue))
 
 
 # --- 2. decisions and follow-ups ------------------------------------------
@@ -657,8 +680,9 @@ def lanes_phrase(n):
 
 
 def build_brief(promos, gated, applied, waiting, owed, stuck, intake, no_priority, phases, dry, features=None,
-                lanes_under=(), embeds_held=(), unblocked=None):
+                lanes_under=(), embeds_held=(), unblocked=None, closures=(), closed=None):
     unblocked = unblocked or []
+    closed = closed or {}
     overdue = [o for o in owed if o["by"] < TODAY]
     no_owner = [o for o in owed if not o["who"]]
     head = (f"**TL;DR:** {len(promos)} phase hand-off{'s' if len(promos) != 1 else ''}, {len(gated)} waiting on a go, "
@@ -697,12 +721,21 @@ def build_brief(promos, gated, applied, waiting, owed, stuck, intake, no_priorit
             lines.append(f"{i}. **{name}**: {counts[name]} ({where[name]})")
         lines.append("")
 
+    if closures:
+        lines += ["### Closed", "", "Phase children that were Done but still open. Closing them hands off the next phase.", ""]
+        for n in closures:
+            ok = closed.get(n["number"])
+            mark = "" if dry else (" (read back OK)" if ok else " (**close did not stick, check by hand**)")
+            lines.append(f"- {link(n)} {quiet(n['title'])}{mark}")
+        lines.append("")
+
     if promos:
         lines += ["### Handed off", ""]
         for p in promos:
             ok = applied.get(p["issue"]["number"])
             mark = "" if dry else (" (read back OK)" if ok else " (**write did not stick, check by hand**)")
-            lines.append(f"- {link(p['issue'])} {quiet(p['issue']['title'])} → To Do, `{p['owner']}`{mark}")
+            tag = ", `claude`" if p.get("claude") else ""
+            lines.append(f"- {link(p['issue'])} {quiet(p['issue']['title'])} → To Do, `{p['owner']}`{tag}{mark}")
         lines.append("")
 
     if gated:
@@ -819,7 +852,7 @@ def main():
     a = ap.parse_args()
 
     phases = load_phases()
-    promos, gated, waiting = find_promotions(phases)
+    promos, gated, waiting, closures = find_promotions(phases)
     owed = find_owed()
     intake = find_intake()
     stuck, no_priority, board, open_items = find_stuck(load_groomers())
@@ -839,7 +872,8 @@ def main():
         item = lambda n: {"ref": ref(n), "url": n["url"], "title": n["title"]}
         print(json.dumps({
             "date": TODAY.isoformat(),
-            "handoffs": [{**item(p["issue"]), "phase": p["phase"], "owner": p["owner"],
+            "closures": [item(n) for n in closures],
+            "handoffs": [{**item(p["issue"]), "phase": p["phase"], "owner": p["owner"], "claude": p["claude"],
                           "parent": ref(p["issue"]["parent"])} for p in promos],
             "gated": [{**item(g["issue"]), "number": g["issue"]["number"], "phase": g["phase"], "gate": g["gate"],
                        "owner": g["owner"], "parent": ref(g["issue"]["parent"]),
@@ -869,8 +903,21 @@ def main():
         }, indent=2))
         return
 
-    applied, post_failed = {}, False
+    applied, closed, post_failed = {}, {}, False
     if a.apply:
+        for n in closures:
+            try:
+                closed[n["number"]] = apply_closure(n)
+            except RuntimeError as e:
+                closed[n["number"]] = False
+                print(f"closing failed for {ref(n)}: {e}", file=sys.stderr)
+        # A hand-off waits on its blockers closing, so skip any whose blocker failed to close.
+        stuck_close = {k for k, ok in closed.items() if not ok}
+        for p in promos:
+            bad = [b for b in p["blockers"] if b["number"] in stuck_close]
+            if bad:
+                waiting.append((p["issue"], f"blocker {ref(bad[0])} is Done but did not close"))
+        promos = [p for p in promos if not any(b["number"] in stuck_close for b in p["blockers"])]
         try:
             added, removed = sync_gate_labels(gated)
             if added or removed:
@@ -893,7 +940,7 @@ def main():
     features = find_features() if TODAY.weekday() == 0 else None
     brief = build_brief(promos, gated, applied, waiting, owed, stuck, intake, no_priority, phases,
                         dry=not a.apply, features=features, lanes_under=lanes_under, embeds_held=embeds_held,
-                        unblocked=unblocked)
+                        unblocked=unblocked, closures=closures, closed=closed)
     if a.brief_file:
         Path(a.brief_file).write_text(brief)
     print(brief)
@@ -909,7 +956,7 @@ def main():
                 print(f"\nPosting the brief failed: {e}", file=sys.stderr)
                 post_failed = True
 
-    failed = [n for n, ok in applied.items() if not ok]
+    failed = [n for n, ok in {**applied, **closed}.items() if not ok]
     sys.exit(1 if failed or post_failed else 0)
 
 

@@ -16,26 +16,31 @@ A feature almost never fits in one ticket. It needs some mix of UX, design, deve
 
 | Phase | Key | Default owner | Blocked by | Gate | Done when |
 |---|---|---|---|---|---|
-| UX | `ux` | `atiddei` (April) | nothing | auto | Flows or research findings are attached and the owner sets Done |
-| Design | `design` | `miketullo95` (Michael) | `ux` | auto | Designs are attached and the owner sets Done |
-| Development | `dev` | `dblanken-yale` (Dave). `vinmassaro` for CI, deploy, and upgrade work | `design` (or `ux` if no design phase) | `miketullo95`: design is approved | PRs merge. Merge automation or `/merge-prs` sets Done |
-| QA | `qa` | `miketullo95` (functional review on the multidev) | `dev` | auto | The owner signs off on the ticket and sets Done |
-| Visreg stories | `visreg` | `dblanken-yale` | `dev` | auto | Storybook visreg stories exist and Chromatic baselines are updated or the diff is approved |
-| Visreg site pages | `visreg-site` | `miketullo95` | `dev` | `release` | The `/blocks-for-visreg` pages show the feature |
-| Docs | `docs` | `miketullo95` (drafts). Chris and Rachel for comms | `dev` | `miketullo95`: feature is accepted | The docs draft is staged. Publishing waits for the release |
+| UX | `ux` | `miketullo95` (Michael) | nothing | auto | Flows or research findings are attached and the owner closes the ticket |
+| Design | `design` | `miketullo95` (Michael) | `ux` | auto | Designs are attached and the owner closes the ticket |
+| Development | `dev` | `dblanken-yale` (Dave). `vinmassaro` for CI, deploy, and upgrade work | `design` | `miketullo95`: design is approved | PRs merge. Merge automation sets Done, and the router closes it |
+| QA | `qa` | `miketullo95` (functional review on the multidev) | `dev` | auto | The owner signs off and closes the ticket |
+| Docs | `docs` | `miketullo95` (drafts on yalesites.yale.edu). Chris and Rachel for comms | `qa` | `miketullo95`: feature is accepted | The docs draft is staged and the owner closes the ticket. Publishing waits for the release |
+| Visreg stories | `visreg` | `dblanken-yale` | `docs` | auto | Storybook visreg stories exist, Chromatic baselines are updated or the diff is approved, and the ticket is closed |
+| Visreg site pages | `visreg-site` | `miketullo95` | `visreg` | `release` | The `/blocks-for-visreg` pages show the feature and the owner closes the ticket |
+
+The rows are in chain order. Each phase waits on the one above it.
 
 Rules:
 
-- **Create only the phases that apply.** Most features skip one or more.
-- **Blocked by skips missing phases.** If there is no Design child, Development is blocked by UX. If there is no UX or Design child, Development starts first.
-- **QA, Visreg stories, and Docs run in parallel** once Development is done.
-- **Visreg is two phases, because the work lands at two different times.** Storybook stories are code that ships with the feature, so they start when Development is done. Pages on the visreg site (`/blocks-for-visreg`) can't be built until the feature is live, so they wait for the release. A feature that needs both gets both children.
-- **The `release` gate.** A phase gated on `release` waits for the feature's release, not a person. It goes in the **next** release milestone after the parent's (that is when its work can actually finish), starts in `Blocked`, and the router moves it to `To Do` once its blockers are done and the parent milestone's release date has passed.
+- **Create only the phases that apply.** Most features skip one or more. Which ones apply depends on the feature.
+- **One straight chain.** Every phase is blocked by the phase before it, in the table's order: UX, Design, Development, QA, Docs, Visreg stories, Visreg site pages. Nothing runs in parallel.
+- **Blocked by skips missing phases.** A phase is blocked by the nearest phase above it that was created. If there is no Design child, Development is blocked by UX. If there is no QA child, Docs is blocked by Development. The first phase created is blocked by nothing.
+- **A phase starts only when the one before it is closed.** Finishing a phase means closing its ticket, not just setting Done. The router closes a phase child that sits in `Done` (Development, where merge automation sets Done) and only then counts it as finished. Closing at Done is for phase children only: every other ticket stays open in `Done` until `release-prep` confirms it shipped.
+- **Milestones.** Every phase goes in the parent's milestone except Visreg site pages, which goes in the **next** release milestone (see the `release` gate below).
+- **Visreg is two phases, because the work lands at two different times.** Storybook stories are code that ships with the feature, so they go in the feature's release. Pages on the visreg site (`/blocks-for-visreg`) can't be built until the feature is live, so they wait for the release. A feature that needs both gets both children.
+- **The `release` gate.** A phase gated on `release` waits for the feature's release, not a person. It goes in the **next** release milestone after the parent's (that is when its work can actually finish), starts in `Blocked`, and the router moves it to `To Do` once its blockers are closed and the parent milestone's release date has passed.
+- **Dave's phases get `claude` when they move to `To Do`.** Whenever a phase child assigned to `dblanken-yale` moves to `To Do` (the router's hand-off, a gatekeeper's approval, or a first phase at creation), it also gets the `claude` label so Dave's agent picks it up. It never gets `claude` while it sits in `Backlog` or `Blocked`.
+- **Scope changes travel.** When a phase finishes and its work changed the feature's scope (an AC dropped, added, or reworded; a decision that changes what a later phase builds), update the feature parent and every open phase child to match before closing it. The `ticket` skill's "Finishing a phase" covers how.
 - **Product calls are not a phase.** They come up inside any phase and go through `needs-decision` (below). The decider is `miketullo95` unless the block names someone else.
 - **Gates.** A phase with a handle in the Gate column needs that person's go before it starts. When its blockers finish, the router does not move it. It lists it under "Waiting on a go" instead. `auto` means the router moves it on its own. Gates are set per phase here, so adding or removing one is a one-cell edit.
-- **Defaults, not rules.** Reassign any child when the work calls for it. The router only assigns the default owner when a child it promotes has no assignee.
-- April (UX) and Michael (QA) are first guesses as of 2026-10-27. Confirm or change them here.
-- **April's capacity varies week to week.** The `ticket` skill asks before assigning a UX phase to her and falls back to Michael. The router only assigns default owners to children it promotes, and UX is always a first phase, so it never assigns April on its own.
+- **Defaults, not rules.** Reassign any child when the work calls for it (April, `atiddei`, can still take a UX phase by hand). The router only assigns the default owner when a child it promotes has no assignee.
+- Default owners as of 2026-12-17: Dave on Development and Visreg stories, Michael on UX, Design, QA, Docs, and Visreg site pages.
 
 ### How a phase child is marked
 
@@ -50,9 +55,9 @@ The router finds phase children through the `phase:` line, not the title, so a r
 
 - Each child is a direct native **sub-issue** of the feature parent.
 - Order is set with native **"blocked by"** dependencies, per the table above. Not a checklist.
-- The first phase starts in `To Do`, assigned to its owner. Every later phase starts in `Backlog`, assigned to its owner. The router moves each one to `To Do` when all its blockers are Done or closed. A `release`-gated phase starts in `Blocked` instead (see the gate rule above).
+- The first phase starts in `To Do`, assigned to its owner. Every later phase starts in `Backlog`, assigned to its owner. The router moves each one to `To Do` when all its blockers are closed. A `release`-gated phase starts in `Blocked` instead (see the gate rule above).
 
-A phase is "done" for routing when its ticket is **closed** or its board Status is **`Done`**. Design, UX, and Docs have no PR to merge, so their owners set Done by hand when they finish.
+A phase is "done" for routing when its ticket is **closed**. UX, Design, QA, Docs, and Visreg site pages have no PR to merge, so their owners close the ticket by hand when they finish. A phase child left in `Done` but open is closed by the router on its next run, then handed off.
 
 ---
 
@@ -172,7 +177,7 @@ The label is the switch. The router treats a block with no label as closed.
 
 ## Approving or sending back a gated phase
 
-- **Approve:** move the phase child to `To Do` (on the board, or with the dashboard's Approve button, which also assigns the default owner if nobody is assigned and comments on the parent). The router never sees it as waiting again.
+- **Approve:** move the phase child to `To Do` (on the board, or with the dashboard's Approve button, which also assigns the default owner if nobody is assigned and comments on the parent). If the child is Dave's, add `claude` too. The router never sees it as waiting again.
 - **Send back:** post a `## Follow-up needed` block on the gated child naming who owes the fix (usually the owner of the phase before it), and add `follow-up`. The child stays in `Backlog`, drops out of "Waiting on a go," and shows under that person in the brief. When they finish and remove the label, it comes back to the gate.
 
 A gated child with an open `needs-decision` is held the same way until the decision is made.
@@ -183,9 +188,11 @@ The router runs unattended, so its writes are a short, fixed list. Anything not 
 
 | Write | When |
 |---|---|
-| Set Status `Backlog` → `To Do` on a phase child | Every blocker is Done or closed, the parent is open, the child has no open `needs-decision` or `follow-up`, and its phase's Gate is `auto` |
+| Close a phase child | It is open with board Status `Done` and its parent is a feature parent (closed as completed) |
+| Set Status `Backlog` → `To Do` on a phase child | Every blocker is closed (or closed in this run), the parent is open, the child has no open `needs-decision` or `follow-up`, and its phase's Gate is `auto` |
 | Set Status `Blocked` or `Backlog` → `To Do` on a phase child gated on `release` | Same checks as above, and the parent milestone's release date has passed (the day after release day at the earliest) |
 | Assign the phase's default owner | Only on a child it just promoted, and only if that child has no assignee |
+| Add `claude` | Only on a child it just promoted, and only when that child's owner is `dblanken-yale` |
 | Comment on the parent | One comment per promotion, naming the child and its owner |
 | Set or clear the board's **Stage** field | Every run, so each board item shows the stage it is in today (see "The Stage field") |
 | Add or remove `awaiting-go` | Kept on exactly the gated children waiting on a go, so the board's Gates view can find them. Removed once a child moves on or is held |

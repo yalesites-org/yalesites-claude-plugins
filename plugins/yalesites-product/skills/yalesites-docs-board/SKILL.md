@@ -346,6 +346,9 @@ open work on the board and the dashboard. Move it only once every page the ticke
 `built` (all of `#1914-a` to `#1914-h`, not just the first). Read the current status first and
 write only if it is not already `Done`, with the read and write recipes in the `ticket` skill's
 `references/board-status.md`.
+The exception is a feature's Docs phase child (its machine block has `phase: docs`): close it as
+completed after moving it to `Done`, because the next phase waits on it closing (see "Finishing a
+phase" in the `ticket` skill). The router closes one left open on its next run.
 
 - **A page left `skipped` or `failed` keeps the whole ticket out of `Done`.** The ticket is not
   staged until all of it is. Step 9 lists it as not moved, naming each page and its state. A

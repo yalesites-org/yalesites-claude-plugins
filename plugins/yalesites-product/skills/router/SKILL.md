@@ -1,6 +1,6 @@
 ---
 name: router
-description: "Run the YaleSites router: hand each feature phase (UX, Design, Development, QA, Visual regression, Docs) to its next owner when the phase before it finishes, and post a brief of who owes what: open `needs-decision` and `follow-up` items grouped by person with their due dates, plus In progress tickets that have gone quiet, and developers whose To Do queue is under its floor, with candidate tickets to top it up. Built to run unattended as a weekday scheduled task; also runnable on demand. Use when the user says 'run the router', 'who owes what', 'what's waiting on me', 'what decisions are open', 'what's stuck', 'does Laura have enough tickets', 'who needs work queued', 'post the router brief', or asks to dry-run or debug a hand-off that didn't happen. To create the phase children or raise a follow-up in the first place, use the ticket skill."
+description: "Run the YaleSites router: close each finished feature phase and hand the next one (UX, Design, Development, QA, Docs, Visual regression) to its owner, tagging Dave's phases `claude`, and post a brief of who owes what: open `needs-decision` and `follow-up` items grouped by person with their due dates, plus In progress tickets that have gone quiet, and developers whose To Do queue is under its floor, with candidate tickets to top it up. Built to run unattended as a weekday scheduled task; also runnable on demand. Use when the user says 'run the router', 'who owes what', 'what's waiting on me', 'what decisions are open', 'what's stuck', 'does Laura have enough tickets', 'who needs work queued', 'post the router brief', or asks to dry-run or debug a hand-off that didn't happen. To create the phase children or raise a follow-up in the first place, use the ticket skill."
 ---
 
 # YaleSites Router
@@ -11,7 +11,9 @@ Work gets lost at hand-offs: a phase finishes and nobody tells the next person, 
 
 Each run it:
 
-1. **Hands off phases.** When every blocker of a feature's phase child is Done or closed, it moves that child from `Backlog` to `To Do`, assigns the phase's default owner if nobody is assigned, and comments on the feature parent.
+1. **Hands off phases.** Phases run in one chain (UX, Design, Development, QA, Docs, Visreg stories, Visreg site pages), and a phase is finished only when its ticket is closed.
+   - **Closes finished phases.** A phase child that is `Done` on the board but still open (usually Development, after merge automation) gets closed as completed, with a short comment.
+   - **Moves the next one.** When every blocker of a phase child is closed, it moves that child from `Backlog` to `To Do`, assigns the phase's default owner if nobody is assigned, adds `claude` when the owner is Dave (`dblanken-yale`) so his agent picks it up, and comments on the feature parent.
    - **Release-gated phases wait for the release.** A phase gated on `release` in `routing.md` (today: Visreg site pages) sits in `Blocked`, not `Backlog`. The router moves it to `To Do` once its blockers are done and the feature parent's release date (from its milestone title) has passed. Until then it lists it under waiting.
    - **Gated phases wait.** If the phase has a Gate in `routing.md` (today: Development and Docs, both `miketullo95`), the router does not move it. It lists it under "Waiting on a go." The gatekeeper approves by moving it to To Do, or sends it back with a `follow-up`.
 2. **Lists what's owed.** Every open `needs-decision` and `follow-up` (and legacy `question`) across the YaleSites repos, grouped by the person named in its block, oldest due date first.
@@ -27,7 +29,7 @@ The rules (phases, owners, labels, block formats, and the exact list of what the
 ## Hard rules
 
 - **The script decides, not you.** All routing comes from `scripts/router.py`. Don't promote, assign, relabel, or comment on anything by hand during a router run, even when it looks obviously right. If the script missed something, report it in your summary so the rules get fixed.
-- **Only the writes listed in `routing.md`.** Status Backlog → To Do on a phase child (or Blocked or Backlog → To Do on a `release`-gated child once its release date has passed), the default assignee on a child it just promoted, one parent comment per promotion, the `awaiting-go` label on gated children waiting on a go, the board's Stage field, one brief comment per run. Lane floor candidates are suggestions in the brief, never writes. Nothing else, ever: no closing, no PRs, no agent runs.
+- **Only the writes listed in `routing.md`.** Closing a phase child that is `Done` but open, Status Backlog → To Do on a phase child (or Blocked or Backlog → To Do on a `release`-gated child once its release date has passed), the default assignee on a child it just promoted, `claude` on a child it just promoted to Dave, one parent comment per promotion, the `awaiting-go` label on gated children waiting on a go, the board's Stage field, one brief comment per run. Lane floor candidates are suggestions in the brief, never writes. Nothing else, ever: no closing any other ticket, no PRs, no agent runs.
 - **No @-mentions.** The brief writes handles in backticks. Nudging people is a human call.
 
 ## Running it

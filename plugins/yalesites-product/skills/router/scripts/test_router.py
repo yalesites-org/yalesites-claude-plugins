@@ -326,28 +326,55 @@ class ReleaseGateTest(unittest.TestCase):
             return router.find_promotions(self.PHASES)
 
     def test_waits_before_release(self):
-        promos, gated, waiting = self.run_find(self.child("Blocked", "12-01-26 Feature Release"), router.dt.date(2026, 11, 12))
+        promos, gated, waiting, _ = self.run_find(self.child("Blocked", "12-01-26 Feature Release"), router.dt.date(2026, 11, 12))
         self.assertEqual((promos, gated), ([], []))
         self.assertIn("waits for 12-01-26 Feature Release to ship", waiting[0][1])
 
     def test_waits_on_release_day(self):
-        promos, gated, waiting = self.run_find(self.child("Blocked", "12-01-26 Feature Release"), router.dt.date(2026, 12, 1))
+        promos, gated, waiting, _ = self.run_find(self.child("Blocked", "12-01-26 Feature Release"), router.dt.date(2026, 12, 1))
         self.assertEqual((promos, gated), ([], []))
         self.assertIn("waits for 12-01-26 Feature Release to ship", waiting[0][1])
 
     def test_promotes_from_blocked_after_release(self):
-        promos, gated, _ = self.run_find(self.child("Blocked", "12-01-26 Feature Release"), router.dt.date(2026, 12, 2))
+        promos, gated, _, _ = self.run_find(self.child("Blocked", "12-01-26 Feature Release"), router.dt.date(2026, 12, 2))
         self.assertEqual([p["issue"]["number"] for p in promos], [50])
         self.assertEqual(gated, [])
 
     def test_no_dated_milestone_waits(self):
-        _, _, waiting = self.run_find(self.child("Backlog", "Ready For Work"), router.dt.date(2027, 1, 1))
+        _, _, waiting, _ = self.run_find(self.child("Backlog", "Ready For Work"), router.dt.date(2027, 1, 1))
         self.assertIn("no dated release milestone", waiting[0][1])
 
     def test_other_phases_still_need_backlog(self):
         n = self.child("Blocked", "12-01-26 Feature Release")
         n["body"] = "<!-- yalesites:agent\nphase: dev\n-->"
-        self.assertEqual(self.run_find(n, router.dt.date(2027, 1, 1)), ([], [], []))
+        self.assertEqual(self.run_find(n, router.dt.date(2027, 1, 1)), ([], [], [], []))
+
+    def test_done_but_open_blocker_waits_unless_closing(self):
+        n = self.child("Backlog", "12-01-26 Feature Release")
+        n["body"] = "<!-- yalesites:agent\nphase: qa\n-->"
+        n["blockedBy"]["nodes"][0]["state"] = "OPEN"  # dev is Done on the board but still open
+        phases = {**self.PHASES, "qa": {"name": "QA", "owner": "miketullo95", "gate": None}}
+        with mock.patch.object(router, "search_all", return_value=[n]):
+            promos, _, _, closures = router.find_promotions(phases)
+        self.assertEqual((promos, closures), ([], []))  # blocker is not a phase child the router can close
+        dev = self.child("Done", "12-01-26 Feature Release")
+        dev.update(number=48, body="<!-- yalesites:agent\nphase: dev\n-->")
+        with mock.patch.object(router, "search_all", return_value=[n, dev]):
+            promos, _, _, closures = router.find_promotions(phases)
+        self.assertEqual([c["number"] for c in closures], [48])
+        self.assertEqual([p["issue"]["number"] for p in promos], [50])
+        self.assertFalse(promos[0]["claude"])
+
+    def test_dave_handoff_gets_claude(self):
+        n = self.child("Backlog", "12-01-26 Feature Release")
+        n["body"] = "<!-- yalesites:agent\nphase: visreg\n-->"
+        n["assignees"]["nodes"] = []
+        phases = {"visreg": {"name": "Visreg stories", "owner": "dblanken-yale", "gate": None}}
+        with mock.patch.object(router, "search_all", return_value=[n]):
+            promos, _, _, _ = router.find_promotions(phases)
+        self.assertEqual((promos[0]["owner"], promos[0]["claude"]), ("dblanken-yale", True))
+        brief = router.build_brief(promos, [], {}, [], [], [], [], [], phases, dry=True)
+        self.assertIn("`dblanken-yale`, `claude`", brief)
 
     def test_release_day(self):
         self.assertEqual(router.release_day("03-02-27 Feature Release"), router.dt.date(2027, 3, 2))
