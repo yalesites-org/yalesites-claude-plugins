@@ -249,8 +249,10 @@ Follow `review-board.md` Step R1, with two differences:
   no brief in front of them, so the lead-in is their only summary of the ticket and the PR.
 - **Every `blocked` step in `results.md` gets a question** (`drive-it.md`, "Handing results to
   the rest of the skill"), on top of the brief's held calls, and lands in `heldCalls` with its
-  dimension (`functional` for a test that could not run). Before marking the unit ready, count
-  the `blocked` rows and check each one has a question. A unit with zero questions should be one
+  dimension (`functional` for a test that could not run). Blocked steps with the same cause may
+  share one question, as long as its gist names each step it covers. Before marking the unit
+  ready, check every `blocked` row is covered by a question, its own or a shared one that names
+  it. A unit with zero questions should be one
   where every step ran and the brief held nothing; the board then gives it a ruling page of its
   own (`review-board.md`, "A PR with no questions").
 - **Run the packet check on `packet.json` before marking the unit ready**

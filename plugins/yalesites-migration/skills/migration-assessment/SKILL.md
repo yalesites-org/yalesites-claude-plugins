@@ -71,8 +71,8 @@ library is loaded; only reading the page tells you it drives one image.
 ## Step 2 — Map content to YaleSites
 
 Load `references/yalesites-target-model.md`. It is the authoritative target: five
-content types, 36 editor-placeable components, six layouts with per-region
-allow-lists, and the enumerated list of what the platform deliberately does not
+content types, 48 editor-placeable components, seven layouts (five an editor
+can choose) with per-region allow-lists, and the enumerated list of what the platform deliberately does not
 do. Do not reason about YaleSites from memory — the constraints are specific and
 the mapping is only useful if it is exact.
 

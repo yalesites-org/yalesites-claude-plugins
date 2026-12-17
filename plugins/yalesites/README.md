@@ -48,7 +48,7 @@ The skill loads deeper reference material on demand:
 | Block sub-items (accordion items, cards, tiles, etc.) | `references/paragraphs-reference.md` |
 | Content type field labels | `references/content-types-reference.md` |
 | Views filters, sorts, display modes | `references/views-reference.md` |
-| Sitewide settings (Manage Settings page) | `references/settings-reference.md` |
+| Sitewide settings (top toolbar **Settings**: Site, Header, Footer, Theme) | `references/settings-reference.md` |
 | User roles and editorial workflow | `references/user-roles-reference.md` |
 
 ## Related plugins

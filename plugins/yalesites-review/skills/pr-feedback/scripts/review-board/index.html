@@ -429,7 +429,7 @@ function addRulingQuestions() {
     if (!u.pr?.ref || has(u)) return;
     // After the last question of any unit listed before this one, so packet order holds.
     let at = 0;
-    qs.forEach((q, i) => { if (units.indexOf(unitOf(q)) < k) at = i + 1; });
+    qs.forEach((q, i) => { const j = units.indexOf(unitOf(q)); if (j >= 0 && j < k) at = i + 1; });
     qs.splice(at, 0, rulingQuestion(u));
   });
 }
@@ -658,7 +658,9 @@ function renderQuestion(main, call, qi) {
   const blind = isBlind(q), rec = recOf(q);
   // Only a visible recommendation can give itself away by its place in the list.
   const listed = blind && !rec.hidden ? stableShuffle(q.options || [], `${packetId}:${q.id}`) : (q.options || []);
-  const choices = [...listed, { value: '__other', label: 'Something else', detail: 'None of these fit. Explain below.' }];
+  // The board-added ruling question already has Comment, which is what Something else would
+  // become, so it gets no Something else of its own.
+  const choices = q.synthetic ? listed : [...listed, { value: '__other', label: 'Something else', detail: 'None of these fit. Explain below.' }];
   const pick = (o, btn) => {
     if (a.choice !== o.value) clearOverride(qi);
     // Your first, cold pick on a blind question is the one we score.

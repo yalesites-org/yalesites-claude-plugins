@@ -302,7 +302,7 @@ the board uses `title`.
 A unit with a `pr` and no questions still gets a page, in its place in the batch. The board adds
 one question for it when it loads: "Nothing on this PR needed your call", showing the unit's
 `status` and `notAsked`, with Approve, Request changes, and Comment as the options and none
-picked. So write `status` on every such unit, in plain words: what was tested and what passed,
+picked. It has no "Something else": that would only become a Comment ruling, which is already there. So write `status` on every such unit, in plain words: what was tested and what passed,
 because it is the only evidence that page shows. Do not write that question into the packet
 yourself. Before this, such a unit had no lead-in and only a ruling row after every other PR,
 which read as the last PR in the batch being skipped.
@@ -554,8 +554,10 @@ reviewer types their answers in chat instead, use those and `TaskStop` the monit
   `units` with no questions gets an entry too, inferred from the reviewer's pick on the ruling
   question the board added for it (below). A unit with no `pr` gets no entry.
 - **`synthetic: true`** on an answer marks that board-added ruling question (id
-  `ruling-<pr-ref>`). It is not a held call: read its `choice` as the ruling and its `notes` as
-  the reviewer's comment for that PR, and never count it as a call in the report.
+  `ruling-<pr-ref>`). It is not a held call: the ruling for that PR is its `verdicts` entry,
+  never this answer's `choice`, because the last page can change the ruling without updating
+  the answer. Read only its `notes`, as the reviewer's comment for that PR, and never count it
+  as a call in the report.
 - **Do not wait for a playback confirmation.** The board's last page already showed every ruling
   and what sending would post, so go straight on to Step 4 and post. List the rulings in Step 10's
   report instead, so the transcript still has them.
