@@ -176,7 +176,7 @@ Creates pull requests following YaleSites conventions. See references/pr-templat
    References yalesites-org/YaleSites-Internal#NNN
    ```
 
-   **The base is decided here, once.** `{base}` is the parent sub-issue branch when the work is stacked on one (the caller decides, not the script). Otherwise it is the output of `scripts/epic-branch.sh <issue> <repo>`, run per repo: the epic branch for work under an epic, and `develop` (`main` in tokens) for standalone or epic-level issues and when there is no issue. "Under an epic" means under an `Epic`-typed ancestor, or a Dev piece under a feature epic's Dev stage (the feature epic owns the branch; the stage tickets themselves still target `develop`). A topic epic whose body declares `**Base branch:** \`develop\`` ships its pieces on their own, so its pieces target `develop` too. Step 4's detection diffs against the same `{base}`, so a tokens PR is never diffed against `main` and opened against `develop`. Step 4 runs the script without `--ensure`, so it creates nothing; if the epic branch does not exist yet in that repo, step 4 diffs against the repo's default branch, which the epic branch is cut from. Right before `gh pr create`, run it again with `--ensure`, companion repos first, which creates the epic branch and its draft Epic PR if missing.
+   **The base is decided here, once.** `{base}` is the parent sub-issue branch when the work is stacked on one (the caller decides, not the script). Otherwise it is the output of `scripts/epic-branch.sh <issue> <repo>`, run per repo: the epic branch for work under an epic, and `develop` (`main` in tokens) for standalone or epic-level issues and when there is no issue. Step 4's detection diffs against the same `{base}`, so a tokens PR is never diffed against `main` and opened against `develop`. Step 4 runs the script without `--ensure`, so it creates nothing; if the epic branch does not exist yet in that repo, step 4 diffs against the repo's default branch, which the epic branch is cut from. Right before `gh pr create`, run it again with `--ensure`, companion repos first, which creates the epic branch and its draft Epic PR if missing.
 
    The body follows references/github-communication-format.md: a `**TL;DR:**` line under the H2 (one or two sentences, what the PR does and why), then the "Description of work" bullets and "Functional testing steps" visible as-is. If there are granular change notes worth keeping, put them in a collapsed `<details><summary><b>Detailed changes</b></summary>` block rather than expanding the bullet list. The H2 link line and the trailing `References ...` line stay visible.
 
@@ -245,14 +245,11 @@ Creates pull requests following YaleSites conventions. See references/pr-templat
    ```
    The title must equal the first body line without its leading `## [` and its trailing `](...)` link. If it does not, run `gh pr edit {NNN} --repo yalesites-org/{repo} --title "{issue number}: {issue title}"` and check again. An ADR PR and a multidev-only PR keep their own titles. The multidev-only title ends in ` — For multidev only`, and so does its H2 text.
 
-8. **Check whether the issue needs to catch up** (only if an issue number was found, and the `yalesites-product` plugin's `ticket-sync` skill is available)
-   Load the `ticket-sync` skill and hand it the issue number and the PR body/bodies just created in Step 6 as the "what actually happened" input, to compare against the issue's Description and Acceptance Criteria. Fetch the full body first, since Step 2 only pulled the title:
+8. **Check whether the issue needs to catch up** (only if an issue number was found). If the `ticket-sync` skill (yalesites-review plugin) isn't installed, skip this step. If it is, fetch the issue body first, since Step 2 only pulled the title:
    ```bash
    gh issue view {NNN} --repo yalesites-org/YaleSites-Internal --json body -q .body
    ```
-   This catches cases where implementation drifted from the original ask during development — common on longer-running tickets — before the issue moves forward looking finished but describing something slightly different from what shipped.
-
-   Non-blocking and silent if nothing has drifted. If something has, `ticket-sync` decides comment vs. edit and drafts the text for your approval — use `gh issue edit` for a scope/acceptance-criteria change or `gh issue comment` for context only. If the `ticket-sync` skill isn't available in this session, skip this step rather than attempting the comparison ad hoc.
+   Then load `ticket-sync` with the issue number, that body, and the PR body from Step 6, and post nothing without approval.
 
 9. **Move the issue to "In review"** (only if an issue number was found)
    Once the PR(s) exist, the solution is ready for review, so set the issue's status to **In review** on the YaleSites Board (GitHub Projects v2, org `yalesites-org`, project number 6) — but only if it is not already there.
@@ -272,4 +269,4 @@ Creates pull requests following YaleSites conventions. See references/pr-templat
    - If it is already "In review", make no change.
    - `gh` needs the **`project` scope** for this write; `read:project` can read the board but not write to it. If the write fails, don't retry or troubleshoot the user's `gh` setup mid-task — report that the status wasn't moved and carry on. The PR itself is the important artifact.
 
-   Full board reference (all Status options and their meanings, Priority/Risk, reading current values, and which skill owns which transition) lives in the `ticket` skill's `references/board-status.md`, in the `yalesites-product` plugin. The command above is self-sufficient without it.
+   Full board reference (all Status options and their meanings, Priority/Risk, reading current values, and which skill owns which transition) lives in the `ticket` skill's `references/board-status.md`, in the `yalesites-ticket` plugin. The command above is self-sufficient without it.
