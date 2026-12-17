@@ -128,7 +128,9 @@ Start from the brief's **Where to test** and **Draft test plan**, and cut the dr
 human must see. Read `references/test-plan.md` for the full rules. The core:
 
 - **Lead with the environment** and say what it cannot show. Storybook cannot show Layout Builder,
-  editor labels, or role gating. Use the URL the brief resolved; never guess one.
+  editor labels, or role gating, so a component library PR also gets its sibling
+  `yalesites-project` multidev (often the test-only "For multidev only" PR) for those steps.
+  Use the URL the brief resolved; never guess one.
 - **Size the blast radius** with the `yalesites-portfolio` skill when the PR changes a block or
   setting, if that skill is installed. Skip it otherwise.
 - **AC first, then the blast radius:** every matching row of `references/beyond-ac-checks.md`
