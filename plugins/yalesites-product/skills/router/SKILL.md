@@ -13,7 +13,7 @@ Each run it:
 
 1. **Hands off phases.** Phases run in one chain (UX, Design, Development, QA, Docs, Visreg stories, Visreg site pages), and a phase is finished only when its ticket is closed.
    - **Closes finished phases.** A phase child that is `Done` on the board but still open (usually Development, after merge automation) gets closed as completed, with a short comment.
-   - **Moves the next one.** When every blocker of a phase child is closed, it moves that child from `Backlog` to `To Do`, assigns the phase's default owner if nobody is assigned, adds `claude` when the owner is Dave (`dblanken-yale`) so his agent picks it up, and comments on the feature parent.
+   - **Moves the next one.** When every blocker of a phase child is closed, it moves that child from `Backlog` to `To Do`, assigns the phase's default owner if nobody is assigned, adds `claude` when the owner is Dave (`dblanken-yale`) so his agent picks it up, and comments on the feature epic (the feature parent).
    - **Release-gated phases wait for the release.** A phase gated on `release` in `routing.md` (today: Visreg site pages) sits in `Blocked`, not `Backlog`. The router moves it to `To Do` once its blockers are done and the feature parent's release date (from its milestone title) has passed. Until then it lists it under waiting.
    - **Gated phases wait.** If the phase has a Gate in `routing.md` (today: Development and Docs, both `miketullo95`), the router does not move it. It lists it under "Waiting on a go." The gatekeeper approves by moving it to To Do, or sends it back with a `follow-up`.
 2. **Lists what's owed.** Every open `needs-decision` and `follow-up` (and legacy `question`) across the YaleSites repos, grouped by the person named in its block, oldest due date first.
@@ -79,7 +79,7 @@ Run a dry run and check, in order:
 2. Is the child's board Status exactly `Backlog` (or `Blocked`, for a `release`-gated phase)? The router never moves anything from another status.
 3. Does it have native blocked-by dependencies? A child with none is treated as parked on purpose.
 4. Is every blocker closed or `Done`?
-5. Is the feature parent open, and is the child free of `needs-decision` and `follow-up`?
+5. Is the feature epic (the child's parent) open, and is the child free of `needs-decision` and `follow-up`?
 
 If all five hold and it still didn't move, it's a bug in the script. Report it rather than moving the ticket by hand.
 

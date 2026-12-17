@@ -80,6 +80,7 @@ Run these across every open ticket. No bodies needed.
 - **No native Issue Type set** (`issueType` is null). This is the one that matters; the team's types are `Feature`, `Bug`, `Task`, `Communications`, `AI`, `Vendor/Supported Builds`, and `Epic`.
 - **A retired type label is still on an open ticket** (`bug`, `feature`, `task`, `epic`, `communications`, retired 2026-10-28). Report it next to the ticket's Issue Type. The Issue Type wins, and the label can just come off.
 - Title starts with `Epic:` but the Issue Type isn't `Epic`, or vice versa
+- Title starts with `Feature:` but the Issue Type isn't `Feature`. A `Feature:` ticket is a feature epic and an `Epic:` ticket is a topic epic (see the `ticket` skill's "Epics: feature epics and topic epics"); the type and the prefix should agree
 
 **Leftover trigger labels**
 - Any `status:*`, `priority:*`, or `size:*` label still present. Skills no longer apply these, and the sync Action never matched them (its mappings expect `priority: medium` with a space). A label like this almost always means the board field was never set. Report the label next to the ticket's actual board value. See the `ticket` skill's `references/board-status.md`.
@@ -121,7 +122,8 @@ Against the `ticket` skill's Issue Format, check:
 - **No acceptance criteria**, or a criteria section that's empty or a single vague bullet.
 - **Vague title.** "Fix embed bug" or "Update Layout Builder" name a category, not the work. Suggest a concrete replacement drawn from the body.
 - **Missing title prefix** where one clearly applies (`RC:`, `Bug:`, `Docs:`, `Embed:`, and so on). Don't invent a prefix for a ticket that doesn't match a known pattern.
-- **Epic without child tickets** referenced in the body.
+- **Epic without child tickets** referenced in the body. Covers both kinds: a topic epic (`Epic:`) and a feature epic (`Feature:`) with no sub-issues.
+- **Topic epic with no `Base branch:` line**, so nobody can tell whether its pieces ship together on an epic branch or on their own to `develop`. Report only; the ship-together call belongs to the PM.
 - **Unresolved debate** left in comments without a decision captured in the criteria.
 
 For any ticket that changes user-facing behavior, also note if it has **no UX consideration at all** in the criteria. Don't attempt the full archetype analysis here; that's Step 1b of the `ticket` skill when the ticket actually gets groomed.

@@ -623,7 +623,7 @@ A missing SHA is common here, because commits that only ever lived on a feature 
 gh api repos/yalesites-org/yalesites-project/compare/master...<mergeCommit> --jq '.status'
 ```
 
-**Merging is not shipping.** A PR can be `MERGED` and still be nowhere near production, because it merged into an epic or staging branch rather than `develop`. Real example: `yalesites-project#1508` is merged, its ticket #1518 sat on the board as merged-but-unreleased, and its merge commit is `diverged` from `master` — it went into `1616-section-color-parity` and is waiting on the epic PR. Always check `baseRefName` alongside ancestry, and treat a non-`develop`/non-`master` base as not shipped no matter what the board says.
+**Merging is not shipping.** A PR can be `MERGED` and still be nowhere near production, because it merged into an epic or staging branch rather than `develop`. Real example: `yalesites-project#1508` is merged, its ticket #1518 sat on the board as merged-but-unreleased, and its merge commit is `diverged` from `master`: it went into `1616-section-color-parity` and is waiting on the epic PR. Always check `baseRefName` alongside ancestry, and treat a non-`develop`/non-`master` base as not shipped no matter what the board says. A feature epic's Dev pieces are the common case now: each piece PR merges into the feature epic's branch, and none of them ship until the feature epic's integration PR reaches `develop` and the release goes out.
 
 ### Step 5: Bucket the results
 
@@ -636,7 +636,7 @@ gh api repos/yalesites-org/yalesites-project/compare/master...<mergeCommit> --jq
 
 **`unknown-locally` is never bucket B.** A `128` from `--is-ancestor` says the SHA isn't in your clone, not that the code didn't ship. Resolve it with the compare API in Step 4 and bucket on that answer. If it still won't resolve, it's bucket D. Bucket B means the code was found and is genuinely not in `master`.
 
-**Parents of any kind stay out of bucket A.** A parent with shipped children is not done until every child ships. Hold those back for explicit confirmation, listing which children shipped and which didn't.
+**Parents of any kind stay out of bucket A.** That means topic epics (`Epic:`), feature epics (`Feature:`), and any other ticket with sub-issues. A parent with shipped children is not done until every child ships. Hold those back for explicit confirmation, listing which children shipped and which didn't.
 
 **Do not key this check on the `epic` label.** Plenty of parents don't carry it. YaleSites-Internal #1396 is typed `Task`, has no `epic` label, and has 11 sub-issues; a label-only guard waved it straight into bucket A and closed it while its children stayed open. Check for actual sub-issues instead:
 

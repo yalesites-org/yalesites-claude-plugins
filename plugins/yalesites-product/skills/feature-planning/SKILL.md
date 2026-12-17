@@ -1,6 +1,6 @@
 ---
 name: feature-planning
-description: "Run a planning session for a new YaleSites feature before it becomes a ticket: research the idea from every source we can reach (the yalesites-project code and the component library repos, the portfolio crawl, Pantheon, GitHub history, UX research, the docs site, live sites, and external research on other higher ed Drupal platforms, higher ed CMSes, and general CMSes, in that order of weight), then ask the PM the questions that settle the most, ranked by blast radius, with the evidence beside each one. Covers scope, placement, defaults for existing sites, interactions with other features, accessibility, feasibility options, and timeline. Ends in a decision record (decided, deferred, open with an owner) and hands it to the ticket skill to write the feature parent and phase children. Use when the user says 'let's plan a feature', 'planning session for X', 'help me think through X before we ticket it', 'what would it take to add X', 'flesh out this feature idea', or names a forming ticket and wants to decide it out. For writing or grooming a ticket whose decisions are already made, use the ticket skill directly."
+description: "Run a planning session for a new YaleSites feature before it becomes a ticket: research the idea from every source we can reach (the yalesites-project code and the component library repos, the portfolio crawl, Pantheon, GitHub history, UX research, the docs site, live sites, and external research on other higher ed Drupal platforms, higher ed CMSes, and general CMSes, in that order of weight), then ask the PM the questions that settle the most, ranked by blast radius, with the evidence beside each one. Covers scope, placement, defaults for existing sites, interactions with other features, accessibility, feasibility options, and timeline. Ends in a decision record (decided, deferred, open with an owner) and hands it to the ticket skill to write the feature epic and phase children. Use when the user says 'let's plan a feature', 'planning session for X', 'help me think through X before we ticket it', 'what would it take to add X', 'flesh out this feature idea', or names a forming ticket and wants to decide it out. For writing or grooming a ticket whose decisions are already made, use the ticket skill directly."
 ---
 
 # YaleSites Feature Planning
@@ -8,7 +8,7 @@ description: "Run a planning session for a new YaleSites feature before it becom
 A planning session turns a feature idea into decisions. The PM makes the product calls. This
 skill does the research first, so every question arrives with the evidence that bears on it, and
 asks the questions in the order that settles the most. It ends in a **decision record**, which
-the `ticket` skill turns into a feature parent and its phase children.
+the `ticket` skill turns into a feature epic and its phase children.
 
 This skill sits upstream of `ticket`. It does not write tickets itself, and nothing posts to
 GitHub without the user seeing the draft first.
@@ -194,7 +194,7 @@ dev effort, say so and make it an open item for the lead developer.
 Ask whether to write the ticket now. On yes, invoke the `ticket` skill (`yalesites-product:ticket`)
 with the decision record, and tell it which fields are already decided so it does not ask again:
 the phases, milestone, priority, risk, and owners the session settled. The ticket skill writes the
-feature parent and phase children (or a single ticket for a small enhancement), puts the research
+feature epic and phase children (or a single ticket for a small enhancement), puts the research
 summary in the collapsed Background and analysis block, and raises each open item as a
 `needs-decision` or `follow-up` block. It shows the drafts before posting, as it always does.
 

@@ -454,7 +454,8 @@ def sync_stages(want, board):
 
 
 def find_features():
-    """Open Feature parents with sub-issues, and how many children are Done or closed."""
+    """Open feature epics (Issue Type Feature with sub-issues), and how many stage children are Done or closed.
+    Topic epics are typed Epic and have no stage chain, so they are not listed."""
     fields = f"""number title url repository{{nameWithOwner}} milestone{{title dueOn}}
       subIssues(first:50){{nodes{{state {STATUS_FRAGMENT}}}}}"""
     out = []

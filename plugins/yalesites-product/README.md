@@ -19,7 +19,7 @@ team with:
   Pantheon, GitHub history, UX research, the docs site, live sites, and other
   higher ed and general CMSes), then asks the product questions that settle
   the most, ranked by blast radius, on a local planning board. Ends in a
-  decision record that the `ticket` skill turns into a feature parent and its
+  decision record that the `ticket` skill turns into a feature epic and its
   phase children
 - **Ticket creation & grooming** — creating new GitHub issues and grooming
   existing ones with correct format, acceptance criteria, priority, risk,
