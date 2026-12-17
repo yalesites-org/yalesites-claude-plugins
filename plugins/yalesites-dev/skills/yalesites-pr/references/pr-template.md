@@ -25,11 +25,14 @@ substitutes them.
 
 ### Functional testing steps:
 - [ ] [Step that starts the job](https://pr-NNN-yalesites-platform.pantheonsite.io/node/add/page), linked to where it happens
-- [ ] Step 2
-- [ ] Step 3
+- [ ] Criterion 1 (the page title shows in the card): [add a page titled "Test"](https://pr-NNN-yalesites-platform.pantheonsite.io/node/add/page) and confirm the card shows it
+- [ ] Criterion 2 (no PHP warnings) is not hand-testable: covered by phpcs in CI
 
 References yalesites-org/YaleSites-Internal#NNN
 ```
+
+Write at least one step per acceptance criterion in the issue, as the last two steps show.
+A criterion that cannot be tested by hand gets a step that says so and why.
 
 ## Without associated issue
 
@@ -81,7 +84,8 @@ tokens) gets a multidev. It has no code. Rules, all required:
 - **Label:** `don't merge` instead of `needs review`, applied at creation
   (`--label "don't merge"`). Never `needs review`: there is nothing to review, and the
   review queue would pick it up. `/prove-my-prs` and `/merge-prs` key off `don't merge`.
-- **Draft**, same reviewer as the companion PR, and the real PR number in the multidev URL
+- **Ready for review**, never a draft: the `don't merge` label already keeps it out of the
+  review queue. Same reviewer as the companion PR, and the real PR number in the multidev URL
   (Step 7).
 
 ```

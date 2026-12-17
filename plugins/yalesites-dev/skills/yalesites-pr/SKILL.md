@@ -2,7 +2,7 @@
 name: yalesites-pr
 description: Use when creating pull requests in YaleSites repositories (yalesites-project, atomic, component-library-twig, tokens)
 disable-model-invocation: false
-argument-hint: "[issue-number (optional, parsed from branch if omitted)] [--unattended] [--body-file <path>]"
+argument-hint: "[issue-number (optional, parsed from branch if omitted)] [--unattended] [--body-file <path>] [--title <text>]"
 allowed-tools:
   - Bash(git branch *)
   - Bash(git -C * branch *)
@@ -32,6 +32,7 @@ allowed-tools:
   - Bash(gh issue comment *)
   - Bash(gh pr create *)
   - Bash(gh pr edit *)
+  - Bash(gh pr view *)
   - Bash(git log *)
 ---
 
@@ -61,10 +62,11 @@ Creates pull requests following YaleSites conventions. See references/pr-templat
    - If the user chooses **option 2**: stop — do not create the PR
    - If the user chooses **option 3**: continue without an issue (use the no-issue template variant)
 
-2. **Fetch the issue title** (only if an issue number was found)
+2. **Fetch the issue title and body** (only if an issue number was found)
    ```bash
-   gh issue view {NNN} --repo yalesites-org/YaleSites-Internal --json title -q .title
+   gh issue view {NNN} --repo yalesites-org/YaleSites-Internal --json title,body
    ```
+   Keep the body: its `## Acceptance Criteria` list drives the testing steps in step 6.
 
 3. **Detect cross-repo changes, and make sure a yalesites-project PR will exist**
    - Check if the same branch exists with commits in any other repos (atomic, component-library-twig, tokens)
@@ -73,10 +75,10 @@ Creates pull requests following YaleSites conventions. See references/pr-templat
    - If the same-named yalesites-project branch has no commits, create the multidev-only branch and PR (below). This is not optional and needs no confirmation; say in chat that you did it.
 
      ```bash
-     scripts/ensure-multidev-branch.sh {branch} yalesites-org/{companion-repo}#{N} {yalesites-project-checkout}
+     scripts/ensure-multidev-branch.sh {branch} yalesites-org/{companion-repo}#{N} {yalesites-project-checkout} "$(scripts/epic-branch.sh {issue} yalesites-project --ensure)"
      ```
 
-     The last argument is required and must be a yalesites-project checkout (never the current companion repo). With no local one, clone it into a scratch dir first; the script refuses any other origin. It prints `existing` or `created <sha>`, and never switches the checkout. Step 6 then opens that PR as a **draft** with the multidev-only title, body and `don't merge` label (in place of `needs review`) (references/pr-template.md, "Multidev-only PR"). `/merge-prs` and `/prove-my-prs` rely on exactly that title suffix and label. A tokens PR also needs a same-named component-library-twig branch that consumes it; if there is none, say so instead of opening an empty yalesites-project PR that tests nothing.
+     The fourth argument is yalesites-project's own base, never the companion repo's `{base}`: a standalone tokens PR has `main` as its base, and yalesites-project has no `main`. `epic-branch.sh {issue} yalesites-project --ensure` prints `develop` for standalone work and the epic branch (created if missing) under an epic. The third argument is required and must be a yalesites-project checkout (never the current companion repo). With no local one, clone it into a scratch dir first; the script refuses any other origin. It prints `existing` or `created <sha>`, and never switches the checkout. Step 6 then opens that PR ready for review, never as a draft, with the multidev-only title, body and `don't merge` label (in place of `needs review`) (references/pr-template.md, "Multidev-only PR"). `/merge-prs` and `/prove-my-prs` rely on exactly that title suffix and label. A tokens PR also needs a same-named component-library-twig branch that consumes it; if there is none, say so instead of opening an empty yalesites-project PR that tests nothing.
 
 4. **ADR check** (always runs, with or without an issue, in the current repo plus every companion repo step 3 found)
 
@@ -186,6 +188,16 @@ Creates pull requests following YaleSites conventions. See references/pr-templat
    python3 scripts/check-github-text.py body.md --surface pr-body
    ```
 
+   **Cover every acceptance criterion.** Write at least one testing step for each item in the
+   issue's `## Acceptance Criteria`, so no criterion passes review untested. Word the step so a
+   reviewer can tell which criterion it proves (the criterion's own words are fine). One step may
+   cover several criteria, and one criterion may need several steps. A criterion that cannot be
+   tested by hand (a code-only change, a rule enforced in CI) still gets a step, and that step
+   says so with the reason, for example `- [ ] Criterion 3 (no console errors on save) is not hand-testable: covered by the Jest suite in CI`.
+   This is guidance for the author, not something `check-github-text.py` enforces. It does not
+   apply to an ADR PR or a multidev-only PR, which keep their own bodies, or when the issue has
+   no acceptance criteria. `pr-feedback` still reviews criteria first, then blast radius.
+
    **Write the testing steps as links** — a step that names a place should link to it, so the
    reviewer lands on the change instead of hunting for it. references/preview-urls.md has the
    URL forms per repo, how to read a route out of a `*.routing.yml` and a Storybook slug out
@@ -197,8 +209,16 @@ Creates pull requests following YaleSites conventions. See references/pr-templat
    - `--base {base}` (as decided above)
    - When the base is an epic branch, add to Description of work: `- Part of epic yalesites-org/YaleSites-Internal#<epic> ; targets the epic branch <branch>.`
    - Title format: `{issue number}: {issue title}` — identical to the H2 link text in the PR body (e.g. `1025: Ensure Event Date/Time Changes in Campus Groups Sync to Website`). Do not use conventional commit style for the PR title.
+   - **Always pass `--title` to `gh pr create`; never `--fill`, `--fill-first` or `--fill-verbose`.** Those use the lone commit's subject, which is a conventional-commit line. The title is the H2 link text from the body. If the caller passed `--title <text>` and it differs from the H2 link text, use the H2 link text and say so in chat.
    - "Other work completed in: yalesites-org/REPO#NNN" for each companion PR (added after all PRs exist). A companion PR and its multidev-only yalesites-project PR always link to each other.
    - `References yalesites-org/YaleSites-Internal#NNN` at the end of every body (omit if no issue)
+
+   Create each PR with the title and body passed explicitly:
+
+   ```bash
+   gh pr create --repo yalesites-org/{repo} --base {base} --assignee @me \
+     --title "{issue number}: {issue title}" --body-file body.md
+   ```
 
    **An ADR PR from step 4 is the exception.** YaleSites-Internal has no `develop` branch and nothing deploys from it, so that PR uses `--repo yalesites-org/YaleSites-Internal --base main`, the same `{issue number}: {issue title}` title, and a body of a TL;DR line, a link to the ADR file on the branch, and the `References` line. No multidev, Netlify, or testing-step links. It gets the same `--assignee` and reviewer as the product PR and the `needs review` label, and an unattended run opens it without pausing. Once it exists, link it from the issue with `gh issue comment`. The full shape is in the `yalesites` skill's `references/adr-conventions.md`.
 
@@ -218,6 +238,12 @@ Creates pull requests following YaleSites conventions. See references/pr-templat
    ```
    No output (exit 1) is the pass. A published body containing `<N>` is a broken link in
    front of every reviewer.
+
+   Then confirm each title is the H2 link text, not a commit subject:
+   ```bash
+   gh pr view {NNN} --repo yalesites-org/{repo} --json title,body -q '.title, (.body | split("\n")[0])'
+   ```
+   The title must equal the first body line without its leading `## [` and its trailing `](...)` link. If it does not, run `gh pr edit {NNN} --repo yalesites-org/{repo} --title "{issue number}: {issue title}"` and check again. An ADR PR and a multidev-only PR keep their own titles. The multidev-only title ends in ` — For multidev only`, and so does its H2 text.
 
 8. **Check whether the issue needs to catch up** (only if an issue number was found, and the `yalesites-product` plugin's `ticket-sync` skill is available)
    Load the `ticket-sync` skill and hand it the issue number and the PR body/bodies just created in Step 6 as the "what actually happened" input, to compare against the issue's Description and Acceptance Criteria. Fetch the full body first, since Step 2 only pulled the title:

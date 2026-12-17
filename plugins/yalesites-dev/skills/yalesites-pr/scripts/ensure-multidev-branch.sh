@@ -2,7 +2,11 @@
 # Make sure yalesites-project has a same-named branch with at least one commit,
 # so a companion PR (atomic, component-library-twig, tokens) gets a multidev.
 #
-#   ensure-multidev-branch.sh <branch> <companion-repo#N> <yalesites-project checkout>
+#   ensure-multidev-branch.sh <branch> <companion-repo#N> <yalesites-project checkout> [base]
+#
+# `base` is the PR's base branch (default `develop`). Pass the epic branch for work
+# under an epic: a multidev branch cut from `develop` would build without the epic's
+# code, so the companion change could not be tested in it.
 #
 # yalesites-project's build (.ci/build/build_frontend) builds the component
 # library and atomic branch that share its PR branch's name, so a companion
@@ -19,7 +23,8 @@ set -euo pipefail
 
 branch="${1:?usage: $0 <branch> <companion-repo#N> <yalesites-project checkout>}"
 companion="${2:?usage: $0 <branch> <companion-repo#N> <yalesites-project checkout>}"
-repo="${3:?usage: $0 <branch> <companion-repo#N> <yalesites-project checkout>}"
+repo="${3:?usage: $0 <branch> <companion-repo#N> <yalesites-project checkout> [base]}"
+base="${4:-develop}"
 issue="${branch%%-*}"
 
 origin_url=$(git -C "$repo" remote get-url origin)
@@ -28,17 +33,17 @@ case "$origin_url" in
   *) echo "refusing: $repo origin is $origin_url, not yalesites-org/yalesites-project" >&2; exit 1 ;;
 esac
 
-git -C "$repo" fetch -q origin develop
+git -C "$repo" fetch -q origin "$base"
 if git -C "$repo" ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
   git -C "$repo" fetch -q origin "$branch"
-  ahead=$(git -C "$repo" rev-list --count "origin/develop..origin/$branch")
+  ahead=$(git -C "$repo" rev-list --count "origin/$base..origin/$branch")
   if [ "$ahead" -gt 0 ]; then
     echo existing
     exit 0
   fi
 fi
 
-sha=$(git -C "$repo" commit-tree 'origin/develop^{tree}' -p origin/develop -F - <<MSG
+sha=$(git -C "$repo" commit-tree "origin/$base^{tree}" -p "origin/$base" -F - <<MSG
 chore($issue): open multidev for $companion
 
 No yalesites-project change. This branch shares its name with
