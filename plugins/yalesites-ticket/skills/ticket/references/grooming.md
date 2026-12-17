@@ -6,7 +6,7 @@ Load this when a groomer fills out an existing stub, grooms a `forming` intake t
 
 ## Grooming a `forming` ticket
 
-When a groomer grooms a `forming` ticket, run the full flow on it. Keep the request, source, and filer sections as they are. A feature becomes a feature parent: retitle it `Feature: <name>` and add its phases (see `references/feature.md`). Remove `forming` as the last step, once every field is written and read back.
+When a groomer grooms a `forming` ticket, run the full flow on it. Keep the request, source, and filer sections as they are. A feature becomes a feature epic: retitle it `Feature: <name>` and add its phases (see `references/feature.md`). Remove `forming` as the last step, once every field is written and read back.
 
 ## Grooming existing stub tickets
 
@@ -67,4 +67,4 @@ Before submitting or updating an issue, check:
 - [ ] `claude` label is on only if the user asked for it and the ticket is complete enough for an agent to work it unattended
 - [ ] For an established ticket with real history, Description and Acceptance Criteria still match what's actually been decided (see "Checking for drift" above)
 
-For epics, also run the Epic quality bar in `references/epic.md`. For a feature parent, also run the Feature parent quality check in `references/feature.md`.
+For topic epics, also run the Epic quality bar in `references/epic.md`. For a feature epic, also run the Feature epic quality check in `references/feature.md`.

@@ -1,6 +1,6 @@
 # Platform fit check
 
-Load this before drafting or grooming a feature request, an enhancement, a UX change, or any ticket inside an epic or feature parent. It cross-references the request against the YaleSites platform knowledge base. It catches overlap, suggests extensions over net-new work, and surfaces documentation implications early.
+Load this before drafting or grooming a feature request, an enhancement, a UX change, or any ticket inside a topic epic or feature epic. It cross-references the request against the YaleSites platform knowledge base. It catches overlap, suggests extensions over net-new work, and surfaces documentation implications early.
 
 An intake stub runs only Step 1. A plain bug report can use the quick check in `SKILL.md` instead.
 

@@ -42,8 +42,8 @@ When grooming an existing stub ticket, check the title along with the other fiel
 |--------|-------------|
 | `Hotfix:` | A ticket set to **Hotfix** priority. Unlike the others, this one stacks in front of the type prefix rather than replacing it, so a hotfix bug reads `Hotfix: Bug: <what's broken>`. See the stacking note below the table. |
 | `RC:` | A bug found during release-candidate testing, before the release ships. Use when the prompt says something like "make an RC ticket" or references RC/QA testing. (Occasionally numbered, `RC2:`, `RC3:`, for issues found in a later regression pass on the same release.) |
-| `Epic:` | The parent ticket for a multi-ticket initiative. See `references/epic.md`. |
-| `Feature:` | A feature parent with phase children. See `references/feature.md`. |
+| `Epic:` | A topic epic: the parent of work that shares a subject with no fixed order. See `references/epic.md`. |
+| `Feature:` | A feature epic: the parent of a feature's stage tickets. See `references/feature.md`. |
 | `Bug:` | A defect found outside of RC testing (reported by an editor, caught in normal use, etc.). |
 | `Embed:` | New or changed support for a specific embeddable content type (calendars, maps, social posts). |
 | `Embed Request:` | An intake ticket for a new embed type someone has asked for but that isn't scoped/dev-ready yet. |
@@ -60,7 +60,7 @@ When grooming an existing stub ticket, check the title along with the other fiel
 
 **`Hotfix:` stacks; the rest don't.** Every other prefix in the table is one-per-ticket. `Hotfix:` is the exception: it goes in front of whatever prefix the ticket already earned, so you get `Hotfix: Bug: ...` or `Hotfix: View: ...`. This matters because Priority is a Projects v2 field, which means it doesn't appear in search results, notification emails, or most board views. The title prefix is the only place the urgency is visible to someone skimming. Whenever Priority comes back as Hotfix, prepend it. Reference examples: yalesites-org/YaleSites-Internal#1729, yalesites-org/YaleSites-Internal#1730, yalesites-org/YaleSites-Internal#1732, yalesites-org/YaleSites-Internal#1381.
 
-**Epic child tickets** follow a related but distinct pattern: they're prefixed with a short form of their epic's name rather than one of the prefixes above, so they group together visually in the backlog (e.g., `Views Block Rework: Authoring Form UX/UI Audit`, `Publications: Teaser Display`, `Wave 3: Interactive molecules`). When scoping child tickets for a new epic, pick one short, consistent name and apply it to every child ticket. See `references/epic.md`. Feature phase children use `<Feature name>: <Phase>`; see `references/feature.md`.
+**Topic epic child tickets** follow a related but distinct pattern (feature epic stages and Dev pieces have their own title forms, in `references/feature.md`): they're prefixed with a short form of their epic's name rather than one of the prefixes above, so they group together visually in the backlog (e.g., `Views Block Rework: Authoring Form UX/UI Audit`, `Publications: Teaser Display`, `Wave 3: Interactive molecules`). When scoping child tickets for a new epic, pick one short, consistent name and apply it to every child ticket. See `references/epic.md`. Feature phase children use `<Feature name>: <Phase>`; see `references/feature.md`.
 
 ---
 
@@ -133,7 +133,7 @@ Set as the native Issue Type (see "Setting the native Issue Type" in `references
 | **Feature** | A request, idea, or new functionality |
 | **Task** | A specific piece of work |
 | **Vendor/Supported Builds** | Websites being built by vendors or supported by the YaleSites team |
-| **Epic** | The parent of a multi-ticket initiative only. See `references/epic.md` |
+| **Epic** | The parent of a topic epic only. A feature epic is typed `Feature`. See `references/epic.md` |
 
 ---
 

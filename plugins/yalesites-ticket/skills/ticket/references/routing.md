@@ -10,9 +10,9 @@ Background: yalesites-org/YaleSites-Internal#1915 (the AI-native process plan). 
 
 ---
 
-## Features: a parent issue, one child per phase
+## Feature epics: a parent issue, one child per phase
 
-A feature almost never fits in one ticket. It needs some mix of UX, design, development, QA, visual regression, and docs, often from different people. So a feature gets a parent issue up front (Issue Type `Feature`, title `Feature: <name>`, no `epic` label), with one child ticket per phase that applies. Epics stay for initiatives that hold several features. A feature parent can sit under an epic. Small enhancements that one developer can build from one AC list stay single tickets. The `ticket` skill decides which with the user.
+A feature almost never fits in one ticket. It needs some mix of UX, design, development, QA, visual regression, and docs, often from different people. So a feature gets a feature epic up front (Issue Type `Feature`, title `Feature: <name>`, no `epic` label), with one child ticket per phase that applies. Any ticket with sub-issues is an epic: a feature epic runs its phases as the chain below, and a topic epic (Issue Type `Epic`, title `Epic: <name>`) groups work on one subject with no fixed order and no hand-offs. A feature epic can sit under a topic epic. This file still says "feature parent" for the feature epic and "phase child" for its stage tickets. Small enhancements that one developer can build from one AC list stay single tickets. The `ticket` skill decides which with the user.
 
 ### Phases and default owners
 
@@ -20,7 +20,7 @@ A feature almost never fits in one ticket. It needs some mix of UX, design, deve
 |---|---|---|---|---|---|
 | UX | `ux` | `miketullo95` (Michael) | nothing | auto | Flows or research findings are attached and the owner closes the ticket |
 | Design | `design` | `miketullo95` (Michael) | `ux` | auto | Designs are attached and the owner closes the ticket |
-| Development | `dev` | `dblanken-yale` (Dave). `vinmassaro` for CI, deploy, and upgrade work | `design` | `miketullo95`: design is approved | PRs merge. Merge automation sets Done; the router closes it if your team runs one, otherwise the owner does |
+| Development | `dev` | `dblanken-yale` (Dave). `vinmassaro` for CI, deploy, and upgrade work | `design` | `miketullo95`: design is approved | PRs merge. Merge automation sets Done; the router closes it if your team runs one, otherwise the owner does. When the stage has Dev pieces, it is done when the feature epic's integration PR merges to `develop` |
 | QA | `qa` | `miketullo95` (functional review on the multidev) | `dev` | auto | The owner signs off and closes the ticket |
 | Docs | `docs` | `miketullo95` (drafts on yalesites.yale.edu). Chris and Rachel for comms | `qa` | `miketullo95`: feature is accepted | The docs draft is staged and the owner closes the ticket. Publishing waits for the release |
 | Visreg stories | `visreg` | `dblanken-yale` | `docs` | auto | Storybook visreg stories exist, Chromatic baselines are updated or the diff is approved, and the ticket is closed |
@@ -50,6 +50,7 @@ Each phase child carries the phase in its title and in its machine block:
 
 - **Title:** `<Feature name>: <Phase>`, e.g. `Office Hours: Docs`. The parent is `Feature: Office Hours block`. A phase may have more than one child.
 - **Machine block:** the closing `<!-- yalesites:agent -->` block includes `phase: ux` (the Key column) and `parent: yalesites-org/YaleSites-Internal#NNNN`.
+- **Dev pieces are not phase children.** When the Development child is broken into pieces (sub-issues of it, one repo each), the pieces carry `parent:` (the Development child) and `repo:`, but never a `phase:` line, so routing leaves them alone. The Development child keeps its `phase: dev` line and is the only stage ticket that may have sub-issues. "Breaking up the Dev stage" in `references/feature.md` has the rules.
 
 The router finds phase children through the `phase:` line, not the title, so a renamed ticket still routes.
 
