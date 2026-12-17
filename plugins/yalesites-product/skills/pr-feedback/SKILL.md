@@ -1,6 +1,6 @@
 ---
 name: yalesites-pr-feedback
-description: "The human half of YaleSites PR review, and the only way a PR reaches an approved state. Use whenever the user asks to review, look at, check, approve, or give feedback on a PR, even without the words 'PR feedback' explicitly, e.g. 'can you check PR 1288', 'review this PR', 'is this one ready to merge', 'approve #452', 'what do you think of this pull request'. Covers yalesites-project, component-library-twig, atomic, tokens, and yale-ui-cl (UICL). Picks up the brief the automated pr-prereview pass already wrote (diff read, acceptance criteria mapped, mechanical findings already sent to the dev) instead of re-deriving it, then does what that pass cannot: walks the user through exactly what to test and where (multidev for yalesites-project, Storybook deploy preview for component-library-twig, the PR's own Storybook for yale-ui-cl), runs that plan itself in a visible Playwright browser on yalesites-project multidevs and on yale-ui-cl Storybook (a deployed preview if the PR has one, otherwise built locally from the PR branch) with a screenshot for every pass and fail, settles the product and UX calls the pass held back, turns the answers into actionable developer feedback with exact file/line locations, and posts the review with the right approval state and labels, @-mentioning the assigned developer. Also handles several PRs in one pass when more than one is named or the whole queue is in scope, e.g. 'review 1560, 1572 and clt 728', 'go through my review queue', 'clear out needs review'. With --prep it runs unattended instead: it does the brief, test plan, and driven run ahead of time and leaves a review board packet for the later review to open, posting nothing to GitHub."
+description: "The human half of YaleSites PR review, and the only way a PR reaches an approved state. Use whenever the user asks to review, look at, check, approve, or give feedback on a PR, even without the words 'PR feedback' explicitly, e.g. 'can you check PR 1288', 'review this PR', 'is this one ready to merge', 'approve #452', 'what do you think of this pull request'. Covers yalesites-project, component-library-twig, atomic, tokens, and yale-ui-cl (UICL). Picks up the brief the automated pr-prereview pass already wrote (diff read, acceptance criteria mapped, mechanical findings already sent to the dev) instead of re-deriving it, then does what that pass cannot: walks the user through exactly what to test and where (multidev for yalesites-project, Storybook deploy preview plus the sibling yalesites-project multidev for component-library-twig, the PR's own Storybook for yale-ui-cl), runs that plan itself in a visible Playwright browser on yalesites-project multidevs and on yale-ui-cl Storybook (a deployed preview if the PR has one, otherwise built locally from the PR branch) with a screenshot for every pass and fail, settles the product and UX calls the pass held back, turns the answers into actionable developer feedback with exact file/line locations, and posts the review with the right approval state and labels, @-mentioning the assigned developer. Also handles several PRs in one pass when more than one is named or the whole queue is in scope, e.g. 'review 1560, 1572 and clt 728', 'go through my review queue', 'clear out needs review'. With --prep it runs unattended instead: it does the brief, test plan, and driven run ahead of time and leaves a review board packet for the later review to open, posting nothing to GitHub."
 argument-hint: "[repo#number, or several for batch mode, or nothing to sweep the review queue] [--as code|functional|design|a11y|product] [--prep]"
 ---
 
@@ -260,17 +260,37 @@ because it changes what this review can conclude.
 | Repo | Where | What it cannot show |
 |---|---|---|
 | `yalesites-project` | Pantheon multidev, the full CMS | Nothing, this is the real thing |
-| `component-library-twig` | Netlify deploy preview, Storybook only | Layout Builder placement, editor field labels, role gating, anything that depends on Drupal passing real values in |
-| `atomic` | No preview of its own. The sibling `yalesites-project` PR's multidev, if one exists | If there is no sibling, there is no deployed way to see this. Say so. |
-| `tokens` | No preview of its own. The sibling `component-library-twig` preview, if one exists | Same. Say so. |
+| `component-library-twig` | Two: the Netlify deploy preview (Storybook) and the sibling `yalesites-project` PR's multidev (below) | The Storybook preview cannot show Layout Builder placement, editor field labels, role gating, or anything that depends on Drupal passing real values in; those steps go on the multidev. With no sibling multidev, say the review is Storybook only |
+| `atomic` | No preview of its own. The sibling `yalesites-project` PR's multidev (below) | If there is no sibling, there is no deployed way to see this. Say so. |
+| `tokens` | No preview of its own. The sibling `component-library-twig` PR's Storybook preview, plus that PR's sibling `yalesites-project` multidev when one exists | With no `component-library-twig` sibling, there is no deployed way to see this. Say so. |
 | `yale-ui-cl` | The PR's deployed Storybook preview if it has one (none do yet), otherwise Storybook built locally from the PR head (`drive-it.md`, "The `yale-ui-cl` path"). Its GitHub Pages Storybook (`https://yalesites-org.github.io/yale-ui-cl/`) builds from `main` only, so it is the baseline, never the PR's environment | Anything that depends on a consuming site: how YaleSites or another app passes real values in |
+
+**Finding the sibling multidev.** Since every `component-library-twig`, `atomic`, or `tokens`
+PR gets a `yalesites-project` PR on the same branch name (the `yalesites-pr` skill's
+"Multidev-only PR"), the sibling usually exists even when the ticket has no
+`yalesites-project` code. Read the PR body's `Other work completed in: yalesites-org/REPO#NNN`
+lines and take the `yalesites-project` PR named there. That is either a real sibling with its
+own code or the test-only one: title ending ` — For multidev only`, label `don't merge`. Both
+build a multidev at `https://pr-{that PR's number}-yalesites-platform.pantheonsite.io`, so use it
+either way, and name that PR next to the URL so the mismatched number makes sense. For `tokens`,
+follow the link to its `component-library-twig` PR, then that PR's link to the
+`yalesites-project` PR. With no link, fall back to an open `yalesites-project` PR on the same
+head branch (`gh pr list --repo yalesites-org/yalesites-project --head {branch} --state open`).
+The test-only PR is only an environment: it is never reviewed on its own, and the queue
+filters (`references/batch-mode.md` and `pr-prereview`'s queue) keep skipping it.
+
+**Split the plan by environment.** For a `component-library-twig` PR with a sibling multidev,
+steps about how the component looks and behaves in isolation (variants, controls, widths) go to
+the Storybook preview, and steps about what an editor or visitor sees in Drupal (Layout Builder
+placement, field labels, role gating, real content) go to the multidev, each with its own full
+URL. The multidev deep links follow the same visreg slugs as a `yalesites-project` PR.
 
 Full patterns and the direct visreg content URLs are in
 `pr-prereview`'s `references/preview-environments.md`. Do not restate the block slug table
 here, and do not guess a URL: the brief resolved it by probing, so use what it resolved.
 
-When the environment is Storybook and the ticket's acceptance criteria are about what an
-**editor** can do, say plainly that the preview cannot answer that. It is a real limit on the
+When the only environment is Storybook (no sibling multidev) and the ticket's acceptance
+criteria are about what an **editor** can do, say plainly that the preview cannot answer that. It is a real limit on the
 review, not a detail.
 
 ### Then give the steps

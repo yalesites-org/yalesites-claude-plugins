@@ -133,7 +133,7 @@ If the milestone has no comms ticket yet, create it first with the `ticket` skil
 
 **Filter rules:**
 - Include only PRs where `merged_at` is set (not just `closed_at`)
-- Exclude: "DEMO ONLY / DO NOT MERGE" titles, `chore(deps):` dependency bumps, internal-only tasks (migrations, CI fixes, etc.) that aren't user-facing
+- Exclude: "DEMO ONLY / DO NOT MERGE / MULTIDEV ONLY" titles (case-insensitive; the last is the test-only `yalesites-project` PR, ending ` — For multidev only`, that the `yalesites-pr` skill opens for every component library PR), `chore(deps):` dependency bumps, internal-only tasks (migrations, CI fixes, etc.) that aren't user-facing
 - Mark open PRs as in-flight until confirmed merged
 
 ### Categorizing changes
