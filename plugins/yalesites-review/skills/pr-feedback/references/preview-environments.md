@@ -26,21 +26,43 @@ by assuming the pattern holds.**
 | Repo | Environment | Pattern |
 |---|---|---|
 | `yalesites-project` | Pantheon multidev, the full CMS | `https://pr-{NUMBER}-yalesites-platform.pantheonsite.io/` |
-| `component-library-twig` | Netlify deploy preview, Storybook only | `https://deploy-preview-{NUMBER}--dev-component-library-twig.netlify.app` |
-| `atomic` | None of its own | Test through the sibling `yalesites-project` PR's multidev |
-| `tokens` | None of its own | Test through the sibling `component-library-twig` PR's Netlify preview |
+| `component-library-twig` | Netlify deploy preview (Storybook), plus the sibling `yalesites-project` PR's multidev | `https://deploy-preview-{NUMBER}--dev-component-library-twig.netlify.app`, and the multidev at `https://pr-{SIBLING}-yalesites-platform.pantheonsite.io/` (below) |
+| `atomic` | None of its own | Test through the sibling `yalesites-project` PR's multidev (below) |
+| `tokens` | None of its own | Test through the sibling `component-library-twig` PR's Netlify preview, plus that PR's sibling `yalesites-project` multidev when one exists |
 | `yale-ui-cl` | None per PR yet. The published UICL Storybook builds from `main` only | Check for a deployed preview first (a bot preview link in the PR comments, a non-Pages deployment, or `https://deploy-preview-{N}--yale-ui-cl.netlify.app` answering); if none, `pr-feedback` builds Storybook locally from the PR head and drives it, per `drive-it.md`, "The `yale-ui-cl` path". The brief names "local Storybook from the PR head" as the environment, never the Pages site. Name the CLT story to compare against: `https://yalesites-org.github.io/component-library-twig/?path=/story/{id}` |
 
+## Finding the sibling multidev
+
+Every `component-library-twig`, `atomic`, or `tokens` PR gets a `yalesites-project` PR on the
+same branch name (the `yalesites-pr` skill's "Multidev-only PR"), so the sibling usually exists
+even when the ticket has no `yalesites-project` code. Read the PR body's
+`Other work completed in: yalesites-org/REPO#NNN` lines and take the `yalesites-project` PR
+named there. It is either a real sibling with its own code or the test-only one: title ending
+` — For multidev only`, label `don't merge`. Both build a multidev, so use it either way, and
+name that PR next to the URL. For `tokens`, follow the link to its `component-library-twig` PR,
+then that PR's link on to `yalesites-project`. With no link, fall back to an open
+`yalesites-project` PR on the same head branch:
+```
+gh pr list --repo yalesites-org/yalesites-project --head BRANCH --state open \
+  --json number,title,labels
+```
+Probe the multidev before writing it in, as for any other pattern. The test-only PR is only an
+environment: the queue filters (`MULTIDEV ONLY` titles and the `don't merge` label) still skip
+it, so it never gets a brief or a review of its own.
+
 **`atomic` and `tokens` are consumed downstream**, atomic as a Drupal theme and tokens as an npm
-package, so neither builds a reviewable environment on its own PR. When there is no sibling PR
-for the same ticket number, there is no deployed way to see the change and the brief should say
+package, so neither builds a reviewable environment on its own PR. When no sibling PR is found
+by the link or the branch, there is no deployed way to see the change and the brief should say
 that outright rather than inventing a URL.
 
 **Storybook is not the CMS.** A `component-library-twig` preview shows the component in
 isolation with Storybook controls. It cannot show Layout Builder placement, editor-facing field
 labels, role gating, or anything that depends on Drupal passing real values in. When a ticket's
 acceptance criteria are about what an editor can do, the Netlify preview is the wrong place to
-check it and the multidev is the right one.
+check it and the sibling multidev is the right one. A brief for a `component-library-twig` PR
+with a sibling multidev names both environments and says which steps go where: isolation checks
+(variants, controls, widths) on Storybook, Drupal checks (Layout Builder placement, field labels,
+role gating, real content) on the multidev.
 
 ## Multidev content: go straight to the page
 

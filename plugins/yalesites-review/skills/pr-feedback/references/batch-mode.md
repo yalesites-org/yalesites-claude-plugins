@@ -88,6 +88,11 @@ containing `MULTIDEV ONLY`, `DEMO ONLY`, or `DO NOT MERGE` (case-insensitive) fr
 sweep, and say which ones you dropped. An explicitly named demo PR still gets reviewed, since
 asking for it by number is the user overriding the filter.
 
+The `MULTIDEV ONLY` and `don't merge` filters are what keep a test-only `yalesites-project` PR
+(title ending ` — For multidev only`, opened by the `yalesites-pr` skill for every
+`component-library-twig`, `atomic`, or `tokens` PR) out of the queue. Dropping it from the queue
+does not drop its multidev: Step B3 still uses it as the environment for its companion PR.
+
 **Group siblings into units of work.** Parse the leading ticket number from each PR title (`1648:`
 or `fix(1308):`) and treat every PR sharing that number as **one unit**. A unit is the thing that
 gets one prep agent, one testing block, one ruling, and one outcome. Acceptance criteria are
@@ -200,14 +205,21 @@ is not, and "open the multidev" is useless when there are four different multide
 - **`yalesites-project`:** the Pantheon multidev, deep-linked to the page that actually shows the
   change, `https://pr-{NUMBER}-yalesites-platform.pantheonsite.io/blocks-for-visreg/{slug}` or
   `/content-types/{slug}`, not the homepage.
-- **`component-library-twig`:** the Netlify deploy preview,
-  `https://deploy-preview-{NUMBER}--dev-component-library-twig.netlify.app`. Say in the group
-  heading that it is Storybook only, and name what it cannot show: Layout Builder placement,
-  editor-facing field labels, role gating, anything needing Drupal to pass real values in.
+- **`component-library-twig`:** two environments. The Netlify deploy preview,
+  `https://deploy-preview-{NUMBER}--dev-component-library-twig.netlify.app`, for how the
+  component looks and behaves in isolation, and the sibling `yalesites-project` PR's multidev
+  for Layout Builder placement, editor-facing field labels, role gating, and anything needing
+  Drupal to pass real values in. Find the sibling through the PR body's
+  `Other work completed in: yalesites-org/yalesites-project#NNN` line; it is often the test-only
+  PR (title ending ` — For multidev only`, label `don't merge`), and its multidev works the same
+  as any other (`preview-environments.md`, "Finding the sibling multidev"). Give each step the URL of the
+  environment it runs on, and **name the sibling PR** next to the multidev URL. Only when there
+  is no sibling multidev does the group heading say Storybook only and name what it cannot show.
 - **`atomic`:** no environment of its own. Give the sibling `yalesites-project` PR's multidev URL
-  **and name that sibling PR**, so it is clear why the number in the URL does not match the PR
-  under review.
-- **`tokens`:** same, through the sibling `component-library-twig` preview.
+  (found the same way, test-only PR included) **and name that sibling PR**, so it is clear why
+  the number in the URL does not match the PR under review.
+- **`tokens`:** through the sibling `component-library-twig` PR: its Storybook preview, plus
+  the multidev of that PR's own `yalesites-project` sibling when one exists. Name both PRs.
 - **`yale-ui-cl`:** the PR's deployed Storybook preview if `drive-it.md` Step U0 found one.
   Otherwise the run drove a local Storybook built from the PR head, which is gone once the run
   ends: link each step to the published story on `main`
@@ -225,24 +237,31 @@ Order the groups multidev, then Storybook, then via-sibling, then nothing-deploy
 ends sit at the end instead of interrupting the flow.
 
 ```
-## Testing sitting: 4 units, about 25 minutes
+## Testing sitting: 5 units, about 30 minutes
 
 ### Pantheon multidev, the full CMS
-**yalesites-project#1560** (ticket 1648, with clt#728 below)
+**yalesites-project#1560** (ticket 1648)
 https://pr-1560-yalesites-platform.pantheonsite.io/blocks-for-visreg/accordion
 1. Open the URL above. Each table header should carry scope="col".
 2. Drag the block into a 33% section. Expected: no horizontal scroll at 1440px or 360px.
 3. Log in as an **editor, not platform admin**. Expected: the new control is visible.
 
+### Storybook preview plus a sibling multidev
+**component-library-twig#741** (ticket 1655) with yalesites-project#1580's multidev (For multidev only)
+4. Open https://deploy-preview-741--dev-component-library-twig.netlify.app, Tabs story.
+   Expected: the new variant appears in the controls panel.
+5. Open https://pr-1580-yalesites-platform.pantheonsite.io/blocks-for-visreg/tabs and edit
+   the block in Layout Builder. Expected: the new variant shows in the editor's style options.
+
 ### Storybook only, cannot show Layout Builder placement, editor field labels, or role gating
-**component-library-twig#728** (ticket 1648, sibling of ysp#1560 above)
-https://deploy-preview-728--dev-component-library-twig.netlify.app
-4. Open the Accordion story. Expected: the new variant appears in the controls panel.
+**component-library-twig#733** (ticket 1650, no yalesites-project sibling found)
+https://deploy-preview-733--dev-component-library-twig.netlify.app
+6. Open the Accordion story. Expected: the new variant appears in the controls panel.
 
 ### No environment of its own, test through the sibling
 **atomic#521** (ticket 1652) via yalesites-project#1571's multidev
 https://pr-1571-yalesites-platform.pantheonsite.io/content-types/profile
-5. ...
+7. ...
 
 ### Nothing deployed
 **tokens#94** (ticket 1660): no sibling component-library-twig PR is open, so there is no

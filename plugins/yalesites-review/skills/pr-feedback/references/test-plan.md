@@ -41,17 +41,29 @@ because it changes what this review can conclude.
 | Repo | Where | What it cannot show |
 |---|---|---|
 | `yalesites-project` | Pantheon multidev, the full CMS | Nothing, this is the real thing |
-| `component-library-twig` | Netlify deploy preview, Storybook only | Layout Builder placement, editor field labels, role gating, anything that depends on Drupal passing real values in |
-| `atomic` | No preview of its own. The sibling `yalesites-project` PR's multidev, if one exists | If there is no sibling, there is no deployed way to see this. Say so. |
-| `tokens` | No preview of its own. The sibling `component-library-twig` preview, if one exists | Same. Say so. |
+| `component-library-twig` | Two: the Netlify deploy preview (Storybook) and the sibling `yalesites-project` PR's multidev | The Storybook preview cannot show Layout Builder placement, editor field labels, role gating, or anything that depends on Drupal passing real values in; those steps go on the multidev. With no sibling multidev, say the review is Storybook only |
+| `atomic` | No preview of its own. The sibling `yalesites-project` PR's multidev | If there is no sibling, there is no deployed way to see this. Say so. |
+| `tokens` | No preview of its own. The sibling `component-library-twig` PR's Storybook preview, plus that PR's sibling `yalesites-project` multidev when one exists | With no `component-library-twig` sibling, there is no deployed way to see this. Say so. |
 | `yale-ui-cl` | The PR's deployed Storybook preview if it has one (none do yet), otherwise Storybook built locally from the PR head (`drive-it.md`, "The `yale-ui-cl` path"). Its GitHub Pages Storybook (`https://yalesites-org.github.io/yale-ui-cl/`) builds from `main` only, so it is the baseline, never the PR's environment | Anything that depends on a consuming site: how YaleSites or another app passes real values in |
+
+The sibling is usually there even when the ticket has no `yalesites-project` code: every
+component library PR gets one on the same branch, often the test-only PR (title ending
+` — For multidev only`, label `don't merge`). Find it through the PR body's
+`Other work completed in` link, per "Finding the sibling multidev" in
+`preview-environments.md`, and name it next to its URL so the mismatched number makes sense.
+
+**Split the plan by environment.** For a `component-library-twig` PR with a sibling multidev,
+steps about how the component looks and behaves in isolation (variants, controls, widths) go to
+the Storybook preview, and steps about what an editor or visitor sees in Drupal (Layout Builder
+placement, field labels, role gating, real content) go to the multidev, each with its own full
+URL. The multidev deep links follow the same visreg slugs as a `yalesites-project` PR.
 
 Full patterns and the direct visreg content URLs are in
 `preview-environments.md` (this folder). Do not restate the block slug table
 here, and do not guess a URL: the brief resolved it by probing, so use what it resolved.
 
-When the environment is Storybook and the ticket's acceptance criteria are about what an
-**editor** can do, say plainly that the preview cannot answer that. It is a real limit on the
+When the only environment is Storybook (no sibling multidev) and the ticket's acceptance
+criteria are about what an **editor** can do, say plainly that the preview cannot answer that. It is a real limit on the
 review, not a detail.
 
 ### Then give the steps
