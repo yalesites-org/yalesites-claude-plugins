@@ -28,7 +28,7 @@ substitutes them.
 - [ ] Criterion 1 (the page title shows in the card): [add a page titled "Test"](https://pr-NNN-yalesites-platform.pantheonsite.io/node/add/page) and confirm the card shows it
 - [ ] Criterion 2 (no PHP warnings) is not hand-testable: covered by phpcs in CI
 
-References yalesites-org/YaleSites-Internal#NNN
+Closes yalesites-org/YaleSites-Internal#NNN
 ```
 
 Write at least one step per acceptance criterion in the issue, as the last two steps show.
@@ -100,7 +100,7 @@ tokens) gets a multidev. It has no code. Rules, all required:
 ### Functional testing steps:
 - [ ] (The companion PR's steps, rewritten to run on `https://pr-<N>-yalesites-platform.pantheonsite.io`.)
 
-References yalesites-org/YaleSites-Internal#{NNN}
+Closes yalesites-org/YaleSites-Internal#{NNN}
 
 Created with AI
 ```

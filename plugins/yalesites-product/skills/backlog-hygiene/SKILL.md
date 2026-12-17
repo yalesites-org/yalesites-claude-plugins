@@ -132,7 +132,7 @@ For any ticket that changes user-facing behavior, also note if it has **no UX co
 
 These exist because each has burned a backlog sweep before. Run them before any finding that implies closing or reassigning.
 
-- **Never recommend closing a ticket without checking for PRs, merged as well as open.** A ticket can look abandoned while its PR merged and simply never closed the issue. The team's PR body format uses `References`, not a closing keyword, so merges do not auto-close issues and this case is common rather than rare.
+- **Never recommend closing a ticket without checking for PRs, merged as well as open.** A ticket can look abandoned while its PR merged and simply never closed the issue. PRs opened before `yalesites-pr` switched to a trailing `Closes` line used `References`, which does not close the issue on merge, so older merged tickets can still sit open. A PR that merged into an epic or staging branch does not close its ticket either.
 - **Never call a ticket "available" from the absence of an assignment label alone.** Confirm there's no assignee and no in-progress signal. A ticket can look free on one signal and be actively claimed.
 - **Check for existing duplicates before flagging something as a gap** rather than after.
 
