@@ -55,7 +55,7 @@ await Promise.all([
 ]);
 ```
 
-Machine names seen in the picker: `text`, `accordion`, `divider`, `inline_message`, `pull_quote` (Quote), `quote_callout`, `tabs`, `wrapped_text_callout`, `callout`, `custom_cards`, `quick_links`, `link_grid`, `button_link`, `cta_banner` (Action Banner), `grand_hero`, `content_spotlight` (Spotlight - Landscape), `view`, `resource_view`, `post_list` (Post feed). The edit form uses **Update** instead of **Add block**.
+Machine names seen in the picker: `text`, `accordion`, `divider`, `inline_message`, `pull_quote` (Quote), `quote_callout`, `tabs`, `wrapped_text_callout`, `callout`, `custom_cards`, `quick_links`, `link_grid`, `button_link`, `cta_banner` (Action Banner), `grand_hero`, `content_spotlight` (Spotlight - Landscape). Since v3.0 the picker shows one **Views** tile (Dynamic Content) instead of per-type listing tiles: it opens an I Want To Show / As step and then the form for one of 16 Views block types. A script can skip that step by going straight to the add-block URL for the bundle, `inline_block%3A<bundle>`, where the bundle is `post_card`, `post_list_item`, `post_condensed`, and the same three for `event`, `page`, `profile` and `resource`, plus `resource_portrait_grid`. The old `view`, `resource_view` and `post_list` tiles are gone. The edit form uses **Update** instead of **Add block**.
 
 ## Block form fields
 
@@ -64,13 +64,13 @@ Machine names seen in the picker: `text`, `accordion`, `divider`, `inline_messag
 | Text | `field_text` (editor), `field_style_variation` (default / emphasized), `field_padding_options` (default **no_padding**) |
 | Quote Callout | `field_text` (Quote), `field_caption` (Attribution), `field_style_alignment`, `field_style_variation` (bar / quote), `field_style_color` (one to six), `field_padding_options`, optional media |
 | Divider | `field_style_position` (left), `field_style_width` (100%), `field_padding_options` (default) |
-| View | `field_heading` (**View Heading**, use it instead of a separate Text heading), then the `group_user_selection` fields below |
+| Views blocks (`post_card` and the rest) | `field_heading` (**View Heading**, use it instead of a separate Text heading), `field_heading_links` (**Header links**, shown above the results; not on the Resources bundles `resource_card`, `resource_list_item`, `resource_condensed` and `resource_portrait_grid`), then the `group_user_selection` fields below |
 
 Padding option values: `default`, `no_top`, `no_bottom`, `no_padding`.
 
-## Configure a View block
+## Configure a Views block
 
-The block saves from the form fields, not from the **Params** textarea. `ViewsBasicDefaultWidget::massageFormValues()` rebuilds Params on submit, so the textarea not updating in the browser is expected.
+Add it by bundle (for example `inline_block%3Apost_card`), since the content type and display are fixed by the bundle in v3.0. The block saves from the form fields; Params is a hidden field that `massageFormValues()` rebuilds on submit.
 
 ```js
 const P = 'settings[block_form][group_user_selection]';
@@ -85,7 +85,7 @@ await page.evaluate(P => {
 }, P);
 ```
 
-Look up term IDs from the include select's options (`"<id>=<name> (<vocabulary>)"`) rather than trusting the ones above. The defaults are Posts, Post Card Grid, Show Teaser Image on, and **Can have any term**. After saving, read the card headings in `.ys-view` on the layout page and check the count against what you expected.
+Look up term IDs from the include select's options (`"<id>=<name> (<vocabulary>)"`) rather than trusting the ones above. The content type and display come from the bundle you added. The other defaults include Show Teaser Image on and **Can have any term**. After saving, read the card headings in `.ys-view` on the layout page and check the count against what you expected.
 
 ## Move a block
 

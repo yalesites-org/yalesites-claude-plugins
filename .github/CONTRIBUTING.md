@@ -32,6 +32,14 @@ description: When Claude should activate this skill (be specific).
 
 Run `bash scripts/validate-plugins.sh` from the repo root before opening a PR.
 
+## Testing
+
+CI runs free static checks on every PR: the SKILL.md lint, skill script tests, and plugin
+structure. Model-backed **evals** are opt-in and run locally, because they use real Claude
+usage. Run `scripts/run-evals.sh --quick --plugin <name>` before opening a PR that changes a
+skill, and add an eval case when you add or change a skill's behavior. Patterns and examples
+are in [EVALS.md](EVALS.md).
+
 ## Shared Writing Standards
 
 If your plugin has a skill that posts to GitHub (an issue, a PR body, a review, a
