@@ -34,9 +34,9 @@ In board order. **Capitalization matters:** `--value` is matched against the con
 | `Blocked` | Work is blocked and cannot move forward |
 | `In progress` | This is actively being worked on |
 | `In review` | This item is in review |
-| `Done` | Review is finished and the work is merged: to `develop`, to the release staging branch (`after-2260` and its successors), to an epic branch, or a hotfix to `master`. For a docs ticket, its draft is approved and staged on yalesites.yale.edu. Stays open until the release ships |
+| `Done` | Review is finished and the work is merged: to `develop`, to the release staging branch (`after-2260` and its successors), to an epic branch, or a hotfix to `master`. For a docs ticket, its draft is approved and staged on yalesites.yale.edu. May be closed (closed at merge) or open (merged to an epic or staging branch); `release-prep` Phase 7 closes the open ones once the release ships |
 
-**`Done` is not closed.** A ticket moves to `Done` when its work merges, including a merge into the release staging branch or an epic branch, or, for a docs ticket, when `yalesites-docs-board` stages its approved draft. `In review` means a reviewer still has something to do, so merged work does not wait there for the branch to reach `develop` (decided 2026-10-14). It stays open, and visible on the Board view, until `release-prep` Phase 7 confirms the release shipped and closes it. The milestone says which release that is.
+**`Done` is not the same as closed.** A ticket moves to `Done` when its work merges, including a merge into the release staging branch or an epic branch, or, for a docs ticket, when `yalesites-docs-board` stages its approved draft. `In review` means a reviewer still has something to do, so merged work does not wait there for the branch to reach `develop` (decided 2026-10-14). A `Done` ticket may be closed or open. It is closed at merge when its PR says `Closes` and merges to the repo's default branch (`develop`, or `main` in tokens), which is what `yalesites-pr` writes. It stays open when the work merged to an epic or staging branch, where `Closes` does not fire, and `release-prep` Phase 7 closes it once the release ships. Either way, the milestone says which release the work ships in, and `release-prep` Phases 5 and 7 work from `Done` tickets on the milestone in both states.
 
 **Retired statuses.** `Ready for Release (in dev)` was retired on 2026-09-23 (YaleSites-Internal#1778), because milestones now mark the release. `Ready For Work` is not a board status either. It survives only as a catch-all *milestone* name. Setting either as a Status fails.
 
@@ -137,7 +137,8 @@ The board is only as accurate as the transitions we actually perform. Ownership 
 | PR merged → PR's own card to `Done` | PR merges | Board workflow "Pull request merged" | Working. Moves the PR card only, not the linked ticket |
 | Merged to `develop` → ticket to `Done` | PR merges | Workflow `02-pr-status-monitor` | **Built but dormant** (see YaleSites-Internal#1385) |
 | Docs draft approved and staged → ticket to `Done` | Draft built on yalesites.yale.edu | `yalesites-docs-board` Step 8 | Working |
-| Release ships → ticket closed | Release merged to `master` | `release-prep` Phase 7 | Working |
+| PR with `Closes` merged to the default branch → ticket closed | PR merges | GitHub's closing keywords (`yalesites-pr` writes `Closes`) | Working. Does not fire on a merge to an epic or staging branch |
+| Release ships → open `Done` ticket closed | Release merged to `master` | `release-prep` Phase 7 | Working. Closes what `Closes` did not |
 | Status set to `Done` → issue closed | Board change | Workflow `06-close-issue-when-done` | **Dormant** (see `release-prep` Phase 7). Must stay that way |
 | Status set to `Done` → issue closed | Board change | Board workflow "Auto-close issue" | **Off by design** since 2026-09-23. Turning it on closes tickets before they ship |
 | Trigger label → board field | Label applied | Workflow `07-label-to-project-fields` | **Not used by any skill.** See "Why there is no label fallback" below |
@@ -151,7 +152,7 @@ Workflows `03-pr-link-creator` and `04-release-test-extractor` are dormant for t
 
 **Practical consequence:** treat `Done` as **not reliably set** until workflow 02 is fixed, since tickets reach it by hand. This is why `release-prep` infers release-readiness from the confirmed PR list rather than querying board Status.
 
-**Closing a ticket at merge time undoes the model.** A closed ticket drops off the Board view, which filters on `state:open`, before its release ships. Leave merged tickets open in `Done` and let Phase 7 close them.
+**Closed at merge is expected.** A ticket closed by its PR's `Closes` line drops off the Board view, which filters on `state:open`, before its release ships. That is accepted (yalesites-org/yalesites-claude-plugins#125). The milestone keeps it in the release, and `release-prep` reads closed `Done` tickets on the milestone too, so it still gets Release Testing Steps and post-release reconciliation.
 
 **Do not invent transitions.** If a skill's own instructions don't tell you to move a ticket, don't move it. Changing board state out from under a developer is worse than a stale board.
 
