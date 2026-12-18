@@ -160,7 +160,7 @@ Creates pull requests following YaleSites conventions. See references/pr-templat
 6. **Draft and create PRs** — companion repos first, yalesites-project last
    For each repo, draft the full PR title and body using the template from references/pr-template.md, then **show the draft to the user and wait for explicit approval before running `gh pr create`**. Do not create any PR without confirmation. The one exception is an unattended run (step 4: `--unattended` or `--body-file`): there is nobody to show it to, so use the supplied body as the PR body, append the step 4 ADR note to it, and create the PR without pausing.
 
-   The body skeleton (with an issue; without one, swap the first line for `## Brief description of the change` and drop the `References` line). The `pr-body` checker fails a body missing either `###` heading, verbatim:
+   The body skeleton (with an issue; without one, swap the first line for `## Brief description of the change` and drop the `Closes` line). The `pr-body` checker fails a body missing either `###` heading, verbatim:
 
    ```
    ## [NNN: Issue Title](https://github.com/yalesites-org/YaleSites-Internal/issues/NNN)
@@ -173,12 +173,12 @@ Creates pull requests following YaleSites conventions. See references/pr-templat
    ### Functional testing steps:
    - [ ] [Step](https://pr-NNN-yalesites-platform.pantheonsite.io/...), linked to where it happens
 
-   References yalesites-org/YaleSites-Internal#NNN
+   Closes yalesites-org/YaleSites-Internal#NNN
    ```
 
    **The base is decided here, once.** `{base}` is the parent sub-issue branch when the work is stacked on one (the caller decides, not the script). Otherwise it is the output of `scripts/epic-branch.sh <issue> <repo>`, run per repo: the epic branch for work under an epic, and `develop` (`main` in tokens) for standalone or epic-level issues and when there is no issue. "Under an epic" means under an `Epic`-typed ancestor, or a Dev piece under a feature epic's Dev stage (the feature epic owns the branch; the stage tickets themselves still target `develop`). A topic epic whose body declares `**Base branch:** \`develop\`` ships its pieces on their own, so its pieces target `develop` too. Step 4's detection diffs against the same `{base}`, so a tokens PR is never diffed against `main` and opened against `develop`. Step 4 runs the script without `--ensure`, so it creates nothing; if the epic branch does not exist yet in that repo, step 4 diffs against the repo's default branch, which the epic branch is cut from. Right before `gh pr create`, run it again with `--ensure`, companion repos first, which creates the epic branch and its draft Epic PR if missing.
 
-   The body follows references/github-communication-format.md: a `**TL;DR:**` line under the H2 (one or two sentences, what the PR does and why), then the "Description of work" bullets and "Functional testing steps" visible as-is. If there are granular change notes worth keeping, put them in a collapsed `<details><summary><b>Detailed changes</b></summary>` block rather than expanding the bullet list. The H2 link line and the trailing `References ...` line stay visible.
+   The body follows references/github-communication-format.md: a `**TL;DR:**` line under the H2 (one or two sentences, what the PR does and why), then the "Description of work" bullets and "Functional testing steps" visible as-is. If there are granular change notes worth keeping, put them in a collapsed `<details><summary><b>Detailed changes</b></summary>` block rather than expanding the bullet list. The H2 link line and the trailing `Closes ...` line stay visible.
 
    Write the words per references/github-writing.md: plain sentences, active voice, no em dashes, and 350 words as the budget for everything a reviewer sees before expanding anything. The reader is a developer peer, so normal technical vocabulary is fine, but do not narrate the diff. The diff is already there.
 
@@ -211,7 +211,7 @@ Creates pull requests following YaleSites conventions. See references/pr-templat
    - Title format: `{issue number}: {issue title}` — identical to the H2 link text in the PR body (e.g. `1025: Ensure Event Date/Time Changes in Campus Groups Sync to Website`). Do not use conventional commit style for the PR title.
    - **Always pass `--title` to `gh pr create`; never `--fill`, `--fill-first` or `--fill-verbose`.** Those use the lone commit's subject, which is a conventional-commit line. The title is the H2 link text from the body. If the caller passed `--title <text>` and it differs from the H2 link text, use the H2 link text and say so in chat.
    - "Other work completed in: yalesites-org/REPO#NNN" for each companion PR (added after all PRs exist). A companion PR and its multidev-only yalesites-project PR always link to each other.
-   - `References yalesites-org/YaleSites-Internal#NNN` at the end of every body (omit if no issue)
+   - `Closes yalesites-org/YaleSites-Internal#NNN` at the end of every body (omit if no issue). Every PR for the ticket carries it, companion PRs (tokens, atomic, component-library-twig) included. GitHub only closes the ticket when a PR merges into the repo's default branch; a PR into an epic or staging branch does not close it.
 
    Create each PR with the title and body passed explicitly:
 
@@ -220,7 +220,7 @@ Creates pull requests following YaleSites conventions. See references/pr-templat
      --title "{issue number}: {issue title}" --body-file body.md
    ```
 
-   **An ADR PR from step 4 is the exception.** YaleSites-Internal has no `develop` branch and nothing deploys from it, so that PR uses `--repo yalesites-org/YaleSites-Internal --base main`, the same `{issue number}: {issue title}` title, and a body of a TL;DR line, a link to the ADR file on the branch, and the `References` line. No multidev, Netlify, or testing-step links. It gets the same `--assignee` and reviewer as the product PR and the `needs review` label, and an unattended run opens it without pausing. Once it exists, link it from the issue with `gh issue comment`. The full shape is in the `yalesites` skill's `references/adr-conventions.md`.
+   **An ADR PR from step 4 is the exception.** YaleSites-Internal has no `develop` branch and nothing deploys from it, so that PR uses `--repo yalesites-org/YaleSites-Internal --base main`, the same `{issue number}: {issue title}` title, and a body of a TL;DR line, a link to the ADR file on the branch, and a `References yalesites-org/YaleSites-Internal#NNN` line. It keeps `References`, not `Closes`, because it merges to YaleSites-Internal `main` before the product work, and `Closes` would close the ticket early. No multidev, Netlify, or testing-step links. It gets the same `--assignee` and reviewer as the product PR and the `needs review` label, and an unattended run opens it without pausing. Once it exists, link it from the issue with `gh issue comment`. The full shape is in the `yalesites` skill's `references/adr-conventions.md`.
 
 7. **Update cross-links and fill in the preview URLs** — once all PRs exist, every number is
    known. In one `gh pr edit` per repo, add the companion links **and** replace every `<N>`
