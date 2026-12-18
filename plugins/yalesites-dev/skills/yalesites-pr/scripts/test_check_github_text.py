@@ -19,10 +19,10 @@ WITH_ISSUE = """## [86: Title](https://github.com/yalesites-org/YaleSites-Intern
 ### Functional testing steps:
 - [ ] Run the checker
 
-References yalesites-org/YaleSites-Internal#86
+Closes yalesites-org/YaleSites-Internal#86
 """
 
-NO_ISSUE = WITH_ISSUE.split("\n", 1)[0].replace("[86: Title](https://github.com/yalesites-org/YaleSites-Internal/issues/86)", "Brief change") + "\n" + WITH_ISSUE.split("\n", 1)[1].rsplit("\nReferences", 1)[0]
+NO_ISSUE = WITH_ISSUE.split("\n", 1)[0].replace("[86: Title](https://github.com/yalesites-org/YaleSites-Internal/issues/86)", "Brief change") + "\n" + WITH_ISSUE.split("\n", 1)[1].rsplit("\nCloses", 1)[0]
 
 ADR = """## [86: Title](https://github.com/yalesites-org/YaleSites-Internal/issues/86)
 

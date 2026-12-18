@@ -59,8 +59,8 @@ Every artifact opens with a TL;DR, always visible, never collapsed.
   The per-item detail collapses, the list itself does not.
 - Any checklist a person acts from: functional testing steps, Release Testing Steps.
 - On a **PR body**: the H2 issue-link line (`## [NNN: Title](url)`), the "Description of
-  work" bullets, and the trailing `References yalesites-org/YaleSites-Internal#NNN` /
-  `Closes ...` lines. The team and GitHub both parse these.
+  work" bullets, and the trailing `Closes yalesites-org/YaleSites-Internal#NNN` line
+  (`References ...` on an ADR PR). The team and GitHub both parse these.
 
 ## The collapsible blocks
 
@@ -117,7 +117,7 @@ checked: [diff, acceptance_criteria, visreg_coverage]
 Rules, and these are firm:
 
 - **One block per artifact, at the very bottom.** After everything else, including the
-  trailing `References` lines.
+  trailing `Closes` or `References` line.
 - **Open with `yalesites:agent`** on its own line so an agent can find it without guessing.
 - **YAML inside.** Keys are lowercase snake_case. Keep it flat where you can.
 - **Nothing a person needs may live only here.** If it changes what someone should do, it

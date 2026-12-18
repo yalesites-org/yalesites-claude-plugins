@@ -124,7 +124,7 @@ Created with AI" -f tree="$tree" -f "parents[]=$head" --jq .sha)
     echo "opening draft PR for $branch in $repo" >&2
     # Keyword for a topic epic. A feature epic always gets References, whatever this
     # says, so its Dev integration PR never closes it early (see header).
-    link_kw=References
+    link_kw=Closes
     if [[ $etype == Feature ]]; then link_kw=References; fi
     label=()
     if out=$(gh api "$api/labels/Epic" 2>&1); then
