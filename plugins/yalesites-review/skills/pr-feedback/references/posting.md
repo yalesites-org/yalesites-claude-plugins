@@ -179,7 +179,9 @@ unlabeled honest approval beats a labeled false one.
 |---|---|
 | Requesting changes | `needs work` |
 | Approving (normal PR) | the reviewer's pass label(s) for this repo + `ready to merge` |
-| Approving (demo/multidev-only PR) | the reviewer's pass label(s) for this repo + `ready to close`, but see below |
+| Approving (multidev-only PR, 0 changed files) | the reviewer's pass label(s) for this repo + `ready to close` |
+| Approving (multidev-only PR, 1 or more changed files) | the reviewer's pass label(s) for this repo + `ready to merge` |
+| Approving (demo-only PR) | the reviewer's pass label(s) for this repo + `ready to close`, but see below |
 | Approving, no pass label matched this repo | `ready to merge` only, and only after asking |
 
 **`yale-ui-cl` (UICL) needs two approvals before `ready to merge`.** Every UICL PR needs approval
@@ -230,7 +232,15 @@ MERGE` PR open.
 
 This matters in practice, a PR can look "ready to merge" on the label alone while a deep-dive turns up something the earlier pass missed. Reconciling the full set avoids leaving contradictory labels (e.g. `needs work` sitting next to `ready to merge`), and picking the wrong review label is an easy mistake to make once it depends on both the reviewer's dimensions and the repo's label set.
 
-**Detecting a demo-only PR:** check the PR title (case-insensitive) for any of `MULTIDEV ONLY`, `DEMO ONLY`, `DO NOT MERGE`. These PRs aren't meant to ship, they're just for showing work on a multidev environment, so they get closed out instead of queued to merge.
+**Detecting a multidev-only PR:** the title contains `MULTIDEV ONLY` (case-insensitive); the `yalesites-pr` skill opens these with a title ending ` — For multidev only` and the `needs review` label. One starts with a single empty commit, so it shows 0 changed files, but someone may commit real yalesites-project changes to its branch, and those need to merge. So read the changed file count from GitHub right before choosing labels, so a push made during review is counted, and never infer it from the title or the review packet:
+
+```bash
+gh pr view {N} --repo yalesites-org/yalesites-project --json changedFiles -q .changedFiles
+```
+
+This is the same number as the PR's "Files changed" tab. 0 gets `ready to close`; 1 or more gets `ready to merge`. Say in chat which one went on and why, for example: "0 files changed, so ready to close."
+
+**Detecting a demo-only PR:** check the PR title (case-insensitive) for `DEMO ONLY` or `DO NOT MERGE`. These PRs aren't meant to ship, they're just for showing work on a multidev environment, so they get closed out instead of queued to merge. A title with `MULTIDEV ONLY` and one of these is still demo-only.
 
 Send the whole computed set, one `labels[]` flag per label, including every label you are
 keeping:

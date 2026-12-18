@@ -81,12 +81,11 @@ tokens) gets a multidev. It has no code. Rules, all required:
 - **Title:** the usual `{issue number}: {issue title}` plus the suffix ` — For multidev only`
   (`/merge-prs` closes PRs whose title matches `/multidev only/i` instead of merging them).
   The H2 link text in the body matches the title.
-- **Label:** `don't merge` instead of `needs review`, applied at creation
-  (`--label "don't merge"`). Never `needs review`: there is nothing to review, and the
-  review queue would pick it up. `/prove-my-prs` and `/merge-prs` key off `don't merge`.
-- **Ready for review**, never a draft: the `don't merge` label already keeps it out of the
-  review queue. Same reviewer as the companion PR, and the real PR number in the multidev URL
-  (Step 7).
+- **Label:** `needs review`, applied at creation (`--label "needs review"`), like every
+  other PR. It goes through review like any other PR; when `pr-feedback` approves it, it
+  gets `ready to close` if it still has 0 changed files and `ready to merge` if it has any.
+- **Ready for review**, never a draft. Same `--assignee @me` and reviewer as the companion
+  PR, and the real PR number in the multidev URL (Step 7).
 
 ```
 ## [{issue number}: {issue title} — For multidev only](https://github.com/yalesites-org/YaleSites-Internal/issues/{NNN})
