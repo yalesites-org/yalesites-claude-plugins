@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.0.0](https://github.com/yalesites-org/yalesites-claude-plugins/compare/yalesites-v0.3.0...yalesites-v1.0.0) (2026-12-18)
+
+
+### ⚠ BREAKING CHANGES
+
+* **108:** yalesites-product is removed from the marketplace. Skill prefixes change, e.g. /yalesites-product:ticket is now /yalesites-ticket:ticket. Uninstall yalesites-product and install the plugins for your role.
+
+### Features
+
+* **108:** regroup plugins by who installs them ([#114](https://github.com/yalesites-org/yalesites-claude-plugins/issues/114)) ([2157554](https://github.com/yalesites-org/yalesites-claude-plugins/commit/2157554693e93a4768bbb8f64cf3d6b59433afba))
+* add skill lint, CI script tests, and opt-in plugin evals ([#116](https://github.com/yalesites-org/yalesites-claude-plugins/issues/116)) ([9845daa](https://github.com/yalesites-org/yalesites-claude-plugins/commit/9845daad95644951f6e965700cf588def41d6d27))
+
+
+### Documentation
+
+* **yalesites:** sync reference files with YaleSites v3.0.0 ([#123](https://github.com/yalesites-org/yalesites-claude-plugins/issues/123)) ([1a3427f](https://github.com/yalesites-org/yalesites-claude-plugins/commit/1a3427f04fe2531d022a92a6ea445b036fe971b2))
+
 ## [0.3.0](https://github.com/yalesites-org/yalesites-claude-plugins/compare/yalesites-v0.2.0...yalesites-v0.3.0) (2026-10-29)
 
 

@@ -1,5 +1,32 @@
 # Changelog
 
+## [1.0.0](https://github.com/yalesites-org/yalesites-claude-plugins/compare/yalesites-dev-v0.8.0...yalesites-dev-v1.0.0) (2026-12-18)
+
+
+### ⚠ BREAKING CHANGES
+
+* **108:** yalesites-product is removed from the marketplace. Skill prefixes change, e.g. /yalesites-product:ticket is now /yalesites-ticket:ticket. Uninstall yalesites-product and install the plugins for your role.
+
+### Features
+
+* **108:** regroup plugins by who installs them ([#114](https://github.com/yalesites-org/yalesites-claude-plugins/issues/114)) ([2157554](https://github.com/yalesites-org/yalesites-claude-plugins/commit/2157554693e93a4768bbb8f64cf3d6b59433afba))
+* add skill lint, CI script tests, and opt-in plugin evals ([#116](https://github.com/yalesites-org/yalesites-claude-plugins/issues/116)) ([9845daa](https://github.com/yalesites-org/yalesites-claude-plugins/commit/9845daad95644951f6e965700cf588def41d6d27))
+* **phpunit-drupal:** run tests in ddev when YALESITES_LOCAL_DOCKER_TOOL=ddev ([#93](https://github.com/yalesites-org/yalesites-claude-plugins/issues/93)) ([67e3890](https://github.com/yalesites-org/yalesites-claude-plugins/commit/67e3890ae5e5051fd3664dd472ceaa1c77273bb1))
+* **pr-feedback,yalesites-pr:** review multidev-only PRs like any other PR ([#137](https://github.com/yalesites-org/yalesites-claude-plugins/issues/137)) ([c94aa8f](https://github.com/yalesites-org/yalesites-claude-plugins/commit/c94aa8f52955715f9862cd4dbca4190c74c8df22)), closes [#135](https://github.com/yalesites-org/yalesites-claude-plugins/issues/135) [#136](https://github.com/yalesites-org/yalesites-claude-plugins/issues/136)
+* **ticket:** split epics into feature epics and topic epics ([#130](https://github.com/yalesites-org/yalesites-claude-plugins/issues/130)) ([ef2d01b](https://github.com/yalesites-org/yalesites-claude-plugins/commit/ef2d01bbc1e4d41c49420192bb396b9110b42f73))
+* **yalesites-pr:** close the ticket when a pr merges ([#129](https://github.com/yalesites-org/yalesites-claude-plugins/issues/129)) ([348dcca](https://github.com/yalesites-org/yalesites-claude-plugins/commit/348dccaba29037d66f272d2d07ad8d6fd3effed8))
+* **yalesites-pr:** flag missing PR template headings in pr-body check ([c76aa14](https://github.com/yalesites-org/yalesites-claude-plugins/commit/c76aa14fd886089b930721351071ee204e33dbc0))
+* **yalesites-pr:** flag missing PR template headings in pr-body check ([af15aae](https://github.com/yalesites-org/yalesites-claude-plugins/commit/af15aaed25a69c1012328fd8b7eb5efab8fad188)), closes [#86](https://github.com/yalesites-org/yalesites-claude-plugins/issues/86)
+* **yalesites-pr:** one testing step per acceptance criterion ([#120](https://github.com/yalesites-org/yalesites-claude-plugins/issues/120)) ([ab0b869](https://github.com/yalesites-org/yalesites-claude-plugins/commit/ab0b8695d4e0473667528270671d42b82e6ccac7))
+* **yalesites-pr:** require a multidev-only yalesites-project PR for companion PRs ([#109](https://github.com/yalesites-org/yalesites-claude-plugins/issues/109)) ([8ccf5ce](https://github.com/yalesites-org/yalesites-claude-plugins/commit/8ccf5ce48190079f33f61959a5de042f8bd7225c))
+
+
+### Bug Fixes
+
+* **pr-feedback:** merge main into review-board calibration ([a0a2382](https://github.com/yalesites-org/yalesites-claude-plugins/commit/a0a23824cc918efb720619f3767c9e96eade3549))
+* **yalesites-pr:** cut multidev branch from the PR base ([#122](https://github.com/yalesites-org/yalesites-claude-plugins/issues/122)) ([57b9e07](https://github.com/yalesites-org/yalesites-claude-plugins/commit/57b9e07ab3f330c3d7aa702a9fffeff2ea795f0a))
+* **yalesites-pr:** pass an explicit PR title and read it back ([#124](https://github.com/yalesites-org/yalesites-claude-plugins/issues/124)) ([698b26b](https://github.com/yalesites-org/yalesites-claude-plugins/commit/698b26b464edd76e30b0598a9b26b6bc5831d5e5))
+
 ## [0.8.0](https://github.com/yalesites-org/yalesites-claude-plugins/compare/yalesites-dev-v0.7.0...yalesites-dev-v0.8.0) (2026-10-29)
 
 
