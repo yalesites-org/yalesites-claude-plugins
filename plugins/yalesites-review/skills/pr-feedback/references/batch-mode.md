@@ -84,14 +84,15 @@ gh pr list --repo yalesites-org/REPO --state open \
 
 Include a PR when it carries `needs review`, is not a draft, and does not carry
 `work in progress`, `don't merge`, `review in progress`, or `ready to close`. Exclude any title
-containing `MULTIDEV ONLY`, `DEMO ONLY`, or `DO NOT MERGE` (case-insensitive) from a queue-wide
+containing `DEMO ONLY` or `DO NOT MERGE` (case-insensitive) from a queue-wide
 sweep, and say which ones you dropped. An explicitly named demo PR still gets reviewed, since
 asking for it by number is the user overriding the filter.
 
-The `MULTIDEV ONLY` and `don't merge` filters are what keep a test-only `yalesites-project` PR
-(title ending ` — For multidev only`, opened by the `yalesites-pr` skill for every
-`component-library-twig`, `atomic`, or `tokens` PR) out of the queue. Dropping it from the queue
-does not drop its multidev: Step B3 still uses it as the environment for its companion PR.
+A multidev-only `yalesites-project` PR (title ending ` — For multidev only`, opened by the
+`yalesites-pr` skill for every `component-library-twig`, `atomic`, or `tokens` PR) is a real PR:
+it carries `needs review` and joins the queue like any other, and Step B3 also uses its multidev
+as the environment for its companion PR. Approving it picks `ready to close` or `ready to merge`
+by its changed file count (`posting.md`, "Detecting a multidev-only PR").
 
 **Group siblings into units of work.** Parse the leading ticket number from each PR title (`1648:`
 or `fix(1308):`) and treat every PR sharing that number as **one unit**. A unit is the thing that
@@ -211,7 +212,7 @@ is not, and "open the multidev" is useless when there are four different multide
   for Layout Builder placement, editor-facing field labels, role gating, and anything needing
   Drupal to pass real values in. Find the sibling through the PR body's
   `Other work completed in: yalesites-org/yalesites-project#NNN` line; it is often the test-only
-  PR (title ending ` — For multidev only`, label `don't merge`), and its multidev works the same
+  PR (title ending ` — For multidev only`, label `needs review`), and its multidev works the same
   as any other (`preview-environments.md`, "Finding the sibling multidev"). Give each step the URL of the
   environment it runs on, and **name the sibling PR** next to the multidev URL. Only when there
   is no sibling multidev does the group heading say Storybook only and name what it cannot show.

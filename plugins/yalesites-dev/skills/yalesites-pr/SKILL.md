@@ -78,7 +78,7 @@ Creates pull requests following YaleSites conventions. See references/pr-templat
      scripts/ensure-multidev-branch.sh {branch} yalesites-org/{companion-repo}#{N} {yalesites-project-checkout} "$(scripts/epic-branch.sh {issue} yalesites-project --ensure)"
      ```
 
-     The fourth argument is yalesites-project's own base, never the companion repo's `{base}`: a standalone tokens PR has `main` as its base, and yalesites-project has no `main`. `epic-branch.sh {issue} yalesites-project --ensure` prints `develop` for standalone work and the epic branch (created if missing) under an epic. The third argument is required and must be a yalesites-project checkout (never the current companion repo). With no local one, clone it into a scratch dir first; the script refuses any other origin. It prints `existing` or `created <sha>`, and never switches the checkout. Step 6 then opens that PR ready for review, never as a draft, with the multidev-only title, body and `don't merge` label (in place of `needs review`) (references/pr-template.md, "Multidev-only PR"). `/merge-prs` and `/prove-my-prs` rely on exactly that title suffix and label. A tokens PR also needs a same-named component-library-twig branch that consumes it; if there is none, say so instead of opening an empty yalesites-project PR that tests nothing.
+     The fourth argument is yalesites-project's own base, never the companion repo's `{base}`: a standalone tokens PR has `main` as its base, and yalesites-project has no `main`. `epic-branch.sh {issue} yalesites-project --ensure` prints `develop` for standalone work and the epic branch (created if missing) under an epic. The third argument is required and must be a yalesites-project checkout (never the current companion repo). With no local one, clone it into a scratch dir first; the script refuses any other origin. It prints `existing` or `created <sha>`, and never switches the checkout. Step 6 then opens that PR ready for review, never as a draft, with the multidev-only title and body and the `needs review` label, the same as any other PR (references/pr-template.md, "Multidev-only PR"). It goes through every step other PRs do: assignment, reviewer, label, the Step 7 URL fill-in and the Step 9 board move. Keep the ` — For multidev only` title suffix: `pr-feedback` and `/merge-prs` find these PRs by it. A tokens PR also needs a same-named component-library-twig branch that consumes it; if there is none, say so instead of opening an empty yalesites-project PR that tests nothing.
 
 4. **ADR check** (always runs, with or without an issue, in the current repo plus every companion repo step 3 found)
 
@@ -218,6 +218,13 @@ Creates pull requests following YaleSites conventions. See references/pr-templat
    ```bash
    gh pr create --repo yalesites-org/{repo} --base {base} --assignee @me \
      --title "{issue number}: {issue title}" --body-file body.md
+   ```
+
+   A multidev-only yalesites-project PR (step 3) is created the same way, with its own title and the `needs review` label, and never `--draft`:
+
+   ```bash
+   gh pr create --repo yalesites-org/yalesites-project --base {yalesites-project base} --assignee @me \
+     --label "needs review" --title "{issue number}: {issue title} — For multidev only" --body-file body.md
    ```
 
    **An ADR PR from step 4 is the exception.** YaleSites-Internal has no `develop` branch and nothing deploys from it, so that PR uses `--repo yalesites-org/YaleSites-Internal --base main`, the same `{issue number}: {issue title}` title, and a body of a TL;DR line, a link to the ADR file on the branch, and a `References yalesites-org/YaleSites-Internal#NNN` line. It keeps `References`, not `Closes`, because it merges to YaleSites-Internal `main` before the product work, and `Closes` would close the ticket early. No multidev, Netlify, or testing-step links. It gets the same `--assignee` and reviewer as the product PR and the `needs review` label, and an unattended run opens it without pausing. Once it exists, link it from the issue with `gh issue comment`. The full shape is in the `yalesites` skill's `references/adr-conventions.md`.

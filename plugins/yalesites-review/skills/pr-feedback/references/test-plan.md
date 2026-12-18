@@ -48,7 +48,7 @@ because it changes what this review can conclude.
 
 The sibling is usually there even when the ticket has no `yalesites-project` code: every
 component library PR gets one on the same branch, often the test-only PR (title ending
-` — For multidev only`, label `don't merge`). Find it through the PR body's
+` — For multidev only`, label `needs review`). Find it through the PR body's
 `Other work completed in` link, per "Finding the sibling multidev" in
 `preview-environments.md`, and name it next to its URL so the mismatched number makes sense.
 
