@@ -1,6 +1,6 @@
 {
   "name": "yalesites-ticket",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Report YaleSites bugs and requests as well-formed GitHub issues, and groom or scope tickets, features, and epics. Includes guided first-time setup (onboard), screenshots on YaleSites-Internal tickets, and UX research context. Works on its own.",
   "author": {
     "name": "Yale ITS Digital Experiences",
