@@ -19,7 +19,7 @@ The option cap bites just as easily: Status has six valid values and the assigne
 
 Do not guess or default these values silently. Status and Priority decide how the ticket is sequenced on the project board. Risk decides how carefully it's built and reviewed. Milestone decides which release it ships in. Assignee and the `claude` label decide who (or what) actually picks it up.
 
-**Epics are different.** If the request is epic-shaped (see `references/epic.md`), don't apply Status, Priority, and Risk to the parent epic ticket the same way. Those apply to each child ticket individually. Use the epic's own clarifying-question flow instead.
+**Topic epics are different.** If the request is topic-epic-shaped (see `references/epic.md`), don't apply Status, Priority, and Risk to the parent epic ticket the same way. Those apply to each child ticket individually. Use the epic's own clarifying-question flow instead.
 
 ### Status (project board column)
 
@@ -103,7 +103,7 @@ If not specified, ask: *"What milestone should this go in?"* Offer the next upco
 
 **Visreg site page tickets** go in the release **after** the feature's. See "Acceptance Criteria" in `references/issue-format.md`.
 
-For an **epic**, the milestone is a scoping decision rather than a routine field, and the epic's own clarifying questions already cover it (Step 1 in `references/epic.md`: YaleSites epics ship as a single unit in one milestone). Don't ask for it twice.
+For a **topic epic**, the milestone is a scoping decision rather than a routine field, and the epic's own clarifying questions already cover it (Step 1 in `references/epic.md`: YaleSites epics ship as a single unit in one milestone). Don't ask for it twice.
 
 ### Assignee
 
