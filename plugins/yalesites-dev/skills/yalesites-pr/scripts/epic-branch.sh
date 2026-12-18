@@ -9,6 +9,9 @@
 # ticket itself (a direct child of the feature epic) still targets the default branch.
 # A declared "Base branch: `develop`" (or main/master) means the epic ships its pieces on
 # their own: every issue under it targets the default branch and nothing is created.
+# The draft integration PR for a feature epic always says "References", never "Closes":
+# merging the Dev stage's integration PR must not close the feature epic while its QA,
+# Docs and Visreg stages are still open.
 # Usage: epic-branch.sh <issue-number> <repo> [--ensure]
 #   --ensure creates the epic branch (empty commit) and its draft Epic PR if missing.
 # The branch name is the first hit of: a "Base branch: `name`" line in the epic body,
@@ -36,9 +39,9 @@ pick='[., .parent, .parent.parent, .parent.parent.parent] | to_entries
   | map(select(.value != null and (.value.issueType.name == "Epic" or any(.value.labels.nodes[]; .name=="epic")
       or (.key >= 2 and .value.issueType.name == "Feature" and (.value.title | test("^\\s*feature\\s*:"; "i"))))))
   | first | .value'
-epic=$(jq -r "$pick"' | if . == null then "" else "\(.number)\t\(.title)" end' <<<"$info")
+epic=$(jq -r "$pick"' | if . == null then "" else "\(.number)\t\(.issueType.name // "-")\t\(.title)" end' <<<"$info")
 if [[ -z $epic ]]; then echo "$default"; exit 0; fi
-IFS=$'\t' read -r num title <<<"$epic"
+IFS=$'\t' read -r num etype title <<<"$epic"
 # The epic issue itself targets the default branch.
 if [[ $num == "$issue" ]]; then echo "$default"; exit 0; fi
 title=$(sed -E 's/^[[:space:]]*([Ee][Pp][Ii][Cc]|[Ff][Ee][Aa][Tt][Uu][Rr][Ee])[[:space:]]*:[[:space:]]*//' <<<"$title")
@@ -119,6 +122,10 @@ Created with AI" -f tree="$tree" -f "parents[]=$head" --jq .sha)
   open=$(gh pr list -R "$org/$repo" --head "$branch" --state open --json number --jq length)
   if [[ $open == 0 ]]; then
     echo "opening draft PR for $branch in $repo" >&2
+    # Keyword for a topic epic. A feature epic always gets References, whatever this
+    # says, so its Dev integration PR never closes it early (see header).
+    link_kw=References
+    if [[ $etype == Feature ]]; then link_kw=References; fi
     label=()
     if out=$(gh api "$api/labels/Epic" 2>&1); then
       label=(--label Epic)
@@ -131,7 +138,7 @@ Created with AI" -f tree="$tree" -f "parents[]=$head" --jq .sha)
       --title "$num: $title" \
       --body "Integration branch for epic $org/YaleSites-Internal#$num. Sub-issue PRs target this branch.
 
-References $org/YaleSites-Internal#$num
+$link_kw $org/YaleSites-Internal#$num
 
 Created with AI" >&2
   fi
