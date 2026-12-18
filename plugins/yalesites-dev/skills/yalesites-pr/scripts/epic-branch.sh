@@ -122,7 +122,7 @@ Created with AI" -f tree="$tree" -f "parents[]=$head" --jq .sha)
       --title "$num: $title" \
       --body "Integration branch for epic $org/YaleSites-Internal#$num. Sub-issue PRs target this branch.
 
-References $org/YaleSites-Internal#$num
+Closes $org/YaleSites-Internal#$num
 
 Created with AI" >&2
   fi

@@ -125,7 +125,7 @@ the way.
 | Surface | TL;DR | Visible budget | Never collapse |
 |---|---|---|---|
 | Ticket (`ticket`, `ticket-sync`) | 60 words | 400 words | Description, Acceptance Criteria |
-| PR body (`yalesites-pr`, `pr-description`) | 60 words | 350 words | H2 link line, Description of work, testing steps, trailing `References` lines |
+| PR body (`yalesites-pr`, `pr-description`) | 60 words | 350 words | H2 link line, Description of work, testing steps, trailing `Closes` line |
 | PR review (`pr-feedback`) | 60 words | 250 words | The numbered blocking items, one line each |
 | Release notes (`release-prep`) | 80 words | 500 words | Featured Feature |
 | Report (`beacon-comparison-review`, `supply-chain-audit`) | 80 words | 600 words | Findings that need action, severity-ordered |
