@@ -4,8 +4,8 @@
 
 When changes live entirely in `component-library-twig` or `atomic`, the plan must include a **multidev companion** in `yalesites-project`:
 
-1. Create a matching branch name in `yalesites-project` with a trivial README.md edit
-2. Create a PR in `yalesites-project` titled `<issue>: <title> — For multidev only` with label `don't merge`
+1. Create a matching branch name in `yalesites-project` with one empty commit (`ensure-multidev-branch.sh` in the `yalesites-pr` skill does this)
+2. Create a PR in `yalesites-project` titled `<issue>: <title> — For multidev only` with label `needs review`, ready for review like any other PR
 3. In the `component-library-twig` (or `atomic`) PR:
    - Add the `yalesites-project` PR URL to the **Testing Link(s)** section so reviewers can navigate to the Drupal multidev from the CL PR
    - Add a final **Functional Review Step**: `Test functionality in the [Drupal Multidev](<yalesites-project PR URL>)`

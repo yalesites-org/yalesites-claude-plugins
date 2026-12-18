@@ -38,7 +38,7 @@ same branch name (the `yalesites-pr` skill's "Multidev-only PR"), so the sibling
 even when the ticket has no `yalesites-project` code. Read the PR body's
 `Other work completed in: yalesites-org/REPO#NNN` lines and take the `yalesites-project` PR
 named there. It is either a real sibling with its own code or the test-only one: title ending
-` — For multidev only`, label `don't merge`. Both build a multidev, so use it either way, and
+` — For multidev only`, label `needs review`. Both build a multidev, so use it either way, and
 name that PR next to the URL. For `tokens`, follow the link to its `component-library-twig` PR,
 then that PR's link on to `yalesites-project`. With no link, fall back to an open
 `yalesites-project` PR on the same head branch:
@@ -46,9 +46,9 @@ then that PR's link on to `yalesites-project`. With no link, fall back to an ope
 gh pr list --repo yalesites-org/yalesites-project --head BRANCH --state open \
   --json number,title,labels
 ```
-Probe the multidev before writing it in, as for any other pattern. The test-only PR is only an
-environment: the queue filters (`MULTIDEV ONLY` titles and the `don't merge` label) still skip
-it, so it never gets a brief or a review of its own.
+Probe the multidev before writing it in, as for any other pattern. The multidev-only PR is also
+a PR in the review queue in its own right (`batch-mode.md`, Step B1), so it gets its own brief
+and review as well as serving as its companion's environment.
 
 **`atomic` and `tokens` are consumed downstream**, atomic as a Drupal theme and tokens as an npm
 package, so neither builds a reviewable environment on its own PR. When no sibling PR is found

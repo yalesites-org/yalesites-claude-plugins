@@ -48,7 +48,7 @@ gh pr list --repo yalesites-org/REPO --state open \
 
 Then apply `batch-mode.md` Step B1 to that full list: its readiness rules (carries `needs review`,
 not a draft, no `work in progress`, `don't merge`, `review in progress`, or `ready to close`, no
-`MULTIDEV ONLY`, `DEMO ONLY`, or `DO NOT MERGE` title), its sibling grouping into units, and its
+`DEMO ONLY` or `DO NOT MERGE` title), its sibling grouping into units, and its
 skip for `needs work`. Only then pick which units to start: the ones where at least one PR
 lists the reviewer in `reviewRequests`. The grouping uses every PR; the reviewer filter chooses
 units, never members, so a unit is never marked failed for a sibling the sweep did not see. A PR
