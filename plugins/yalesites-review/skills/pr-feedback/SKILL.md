@@ -115,6 +115,12 @@ On the current path, check only where being wrong is expensive:
 
 - **Every "Not covered anywhere" AC item.** Confirm it against the diff, siblings included. A
   false unaddressed-AC claim sends a developer to build something that already exists.
+- **The Design handoff section.** Use what it names. When the brief has no **Design handoff**
+  heading (written before the section existed, or by an override that does not write it yet),
+  or it says `Lookup failed:`, run the lookup yourself:
+  `python3 <skill-dir>/scripts/design-handoff/find_handoff.py <repo>#<number>`. It needs no
+  brief. "No design handoff found" is a normal answer; a second failure goes under the review's
+  "not checked" line, never as "no handoff".
 - **Anything you have a concrete reason to doubt.** A specific doubt, not a general audit.
 - **Nothing else.** An answered question that shows what it checked is answered.
 
@@ -136,6 +142,13 @@ human must see. Read `references/test-plan.md` for the full rules. The core:
 - **AC first, then the blast radius:** every matching row of `references/beyond-ac-checks.md`
   and every consumer in the brief's **Regression surface**. Skipping a matching row needs a
   stated reason.
+- **Compare against the handoff** whenever the brief names one: one row per mockup that covers
+  this PR, with the same view captured from the PR (the driven run on the multidev or UICL
+  Storybook, or the Storybook deploy preview screenshot for `component-library-twig`, `atomic`,
+  and `tokens`). Each pair goes on the board as one `compare` block labeled `Handoff:` /
+  `This PR:`. A difference is a design call for Step 3b, never a developer finding until the
+  reviewer rules. How to get the mockups and pair them: `references/test-plan.md`, "Compare
+  against the design handoff".
 - **Flag any step that needs a role other than platform admin.** `drush uli` is user 1, which is
   not a platform admin either.
 - Keep it to what a human must see, and say how long it should take. It stays in chat: never post
@@ -158,7 +171,9 @@ Two parts, neither optional. **Ask on the review board, not in a chat text box**
 prepped packet is served as-is; one already answered in a dashboard stands in for the board.
 
 - **Part 1, held calls.** The brief's **Your calls**, in its own words where clear, with any
-  `ask` screenshots, plus one question per `blocked` step. Sort each against the reviewer's dimensions: in lane, ask it; out of lane,
+  `ask` screenshots, plus one question per `blocked` step. Every `Design handoff:` call is a
+  `design` question carrying its `Handoff:` / `This PR:` pair and the handoff ticket in its
+  `handoff` field (`references/review-board.md`). Sort each against the reviewer's dimensions: in lane, ask it; out of lane,
   **name it and its owner, never drop it**; unclear, ask it; anything in the profile's
   **Always ask me about**, ask it. On the unscoped path, ask everything. An empty section is said
   out loud.

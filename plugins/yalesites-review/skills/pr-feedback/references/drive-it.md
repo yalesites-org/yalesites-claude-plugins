@@ -292,6 +292,11 @@ Name each file `<NN>-<result>-<role>-<slug>.png`, where `<result>` is one of:
 
 Example: `03-fail-editor-30-70-mobile-360.png`.
 
+**A handoff step** ("compare against the handoff", `test-plan.md`) is a normal step: screenshot
+the PR's view at the mockup's width, theme, and state, and give it `pass` when it matches the
+mockup and `ask` when it differs. The mockup itself is not a run screenshot; it comes from
+`find_handoff.py --fetch`, and the two meet in a `compare` block on the board.
+
 **Look at every screenshot before giving it a result.** Open the image and confirm it shows
 what its name claims. In trial runs, a screenshot taken right after a resize captured the page
 before layout settled, one cropped away the very table it was meant to prove, and one scrolled
@@ -680,6 +685,7 @@ YaleSites" or "did this PR change it", take the same story at the same viewport 
 | Published (`main`) | `https://yalesites-org.github.io/yale-ui-cl/iframe.html?id=<id>&viewMode=story` | `Published:` |
 | This PR | the local or deployed Storybook | `This PR:` |
 | The matching CLT story | `https://yalesites-org.github.io/component-library-twig/iframe.html?id=<id>&viewMode=story` (look the id up in that site's `index.json`) | `CLT:` |
+| The design handoff mockup | From `find_handoff.py --fetch` (`test-plan.md`, "Compare against the design handoff") | `Handoff:` |
 
 Name them `<NN>-compare-<side>-<slug>.png`. A story the PR adds has no Published side; compare
 against CLT alone. The brief's Parity map usually names the CLT story.

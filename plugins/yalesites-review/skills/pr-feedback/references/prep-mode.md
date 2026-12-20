@@ -255,6 +255,15 @@ Follow `review-board.md` Step R1, with two differences:
   it. A unit with zero questions should be one
   where every step ran and the brief held nothing; the board then gives it a ruling page of its
   own (`review-board.md`, "A PR with no questions").
+- **Compare against the design handoff when the brief names one** (`test-plan.md`, "Compare
+  against the design handoff"), exactly as a live review does. Fetch the mockups straight into
+  the `packetDir` (`find_handoff.py <repo>#<number> --fetch <packetDir>`), screenshot any HTML
+  mockup headless, and pair each mockup that covers the PR with the run's screenshot (or the
+  Storybook deploy preview screenshot, for a unit with nothing to drive) in a `compare` block
+  labeled `Handoff:` / `This PR:`. Every difference is a `design` question with the `handoff`
+  field set, and lands in `heldCalls`. A brief with no **Design handoff** heading gets the
+  lookup run here (`SKILL.md` Step 2). If the lookup or the fetch fails, the packet is still
+  built: say so in the unit's `status` line, and never write it up as "no handoff".
 - **Run the packet check on `packet.json` before marking the unit ready**
   (`python3 <skill-dir>/scripts/review-board/check_packet.py <packetDir>/packet.json`, see
   `review-board.md`, "Writing the questions"). Nobody is there to notice a wall of text, so fix

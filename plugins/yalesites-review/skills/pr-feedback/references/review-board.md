@@ -206,7 +206,7 @@ Context blocks, any number per question, shown in order:
 | `type` | Fields | Use it for |
 |---|---|---|
 | `image` | `src`, `caption`, `label`, `marks[]`, optional `url` | One screenshot. An `ask` row from drive-it, or a `fail` that needs a ruling |
-| `compare` | `label`, `images[]` (each with `src`, `caption`, `marks[]`, optional `url`) | Side by side: multidev against `dev`, two layouts, two roles, two widths |
+| `compare` | `label`, `images[]` (each with `src`, `caption`, `marks[]`, optional `url`) | Side by side: multidev against `dev`, two layouts, two roles, two widths, the design handoff against the PR |
 | `video` | `src`, `caption`, `label`, `moments[]`, optional `poster`, optional `url` | One clip from drive-it ("Clips: when a still is not enough"). Behavior over time: a dialog, focus order, an AJAX rebuild, a flicker |
 | `text` | `label`, `body` (light markdown: `###`, `-` lists, `**bold**`, `` `code` ``, links), `highlight[]`, optional `url` | Ticket acceptance criteria, the PR description, the brief's evidence for the call |
 
@@ -244,6 +244,7 @@ a word or two:
 | Comparing | Label the sides | Not |
 |---|---|---|
 | Current code against a PR | `Develop:` / `This PR:`, or the change itself (`Webpack:` / `Vite:`) | `A:` / `B:`, `pr-1612:` / `pr-1413:` |
+| The design handoff against a PR | `Handoff:` / `This PR:`, handoff on the left | `Mockup:` / `Built:`, `Design:` / `Dev:` |
 | Published Storybook against a deploy preview | `Published:` / `Preview:`, or the change itself | `Prod:` / `Netlify:` |
 | Two roles | `Editor:` / `Site admin:` | `User 1:` / `User 2:` |
 | Two widths | `1440px:` / `360px:` | `Desktop:` / `Small:` |
@@ -357,8 +358,9 @@ longer folds under it. Concretely:
 Run the check on every packet before the board opens, and fix what it prints. It exits 1 on a
 missing or long gist, code in the gist, an ask that is not one short question, a brief with
 more than four bullets, options with no cost, a question with no `image` or `compare` block
-that is not marked `"process": true`, and a unit with no `ask` (or no `change`, when the
-unit has a `pr`). A packet with units and no questions passes: see "A PR with no questions"
+that is not marked `"process": true`, a `handoff` question without its `Handoff:` / `This PR:`
+pair (or its `Handoff spec` text block), a `Handoff:` side that is not on the left or has no
+`url`, and a unit with no `ask` (or no `change`, when the unit has a `pr`). A packet with units and no questions passes: see "A PR with no questions"
 below. It exits 3 when the file cannot be read or is not valid JSON, which
 means the packet itself is broken, not its wording:
 
@@ -423,6 +425,13 @@ The technical detail is still welcome; it goes in `brief`, the evidence blocks, 
   away cannot be shown blind, so it is only scored as anchored.
 - **`dimension`** is the Step 0 dimension the call belongs to (`product`, `design`, `a11y`,
   `functional`, `code`).
+- **`handoff`** goes on a question about a difference from the design handoff (`test-plan.md`,
+  "Compare against the design handoff"): the handoff ticket's full ref
+  (`"handoff": "yalesites-org/YaleSites-Internal#2033"`). Its `dimension` is `design`. It needs
+  one `compare` block with the mockup on the left, captioned `Handoff: ...` with a `url` to the
+  handoff comment or ticket, and the PR's view on the right, captioned `This PR: ...`. A handoff
+  with no mockups (spec text only) takes a `text` block labeled `Handoff spec` with the spec
+  line, plus an `image` of the PR side, instead. The packet check enforces both shapes.
 - **On a PR review, every option carries a `verdict`** (skip it on a `"rulings": false` board): `approve` if the PR can merge with that answer, `changes`
   if it means the developer has to change something before merge (Step 6's rule: even one small
   edit), `comment` if it leaves the PR waiting on someone (decide later, ask April, hold for a
