@@ -42,6 +42,15 @@ class Parsing(unittest.TestCase):
         body = "## [2567: Timeline](https://github.com/yalesites-org/YaleSites-Internal/issues/2567)\nsee #2568"
         self.assertEqual(fh.linked_issue("component-library-twig", "2567: x", body), ("YaleSites-Internal", 2567))
 
+    def test_linked_issue_prefers_the_ticket_the_pr_closes(self):
+        body = ("Related: https://github.com/yalesites-org/YaleSites-Internal/issues/100\n"
+                "Closes https://github.com/yalesites-org/YaleSites-Internal/issues/2567")
+        self.assertEqual(fh.linked_issue("atomic", "t", body), ("YaleSites-Internal", 2567))
+        body = "See https://github.com/yalesites-org/YaleSites-Internal/issues/100\n\nFixes #42"
+        self.assertEqual(fh.linked_issue("yale-ui-cl", "t", body), ("yale-ui-cl", 42))
+        body = "See #100. Resolves yalesites-org/YaleSites-Internal#2034"
+        self.assertEqual(fh.linked_issue("atomic", "t", body), ("YaleSites-Internal", 2034))
+
     def test_linked_issue_falls_back_to_heading_then_title(self):
         self.assertEqual(fh.linked_issue("atomic", "t", "## [#1704 :: Title]"), ("YaleSites-Internal", 1704))
         self.assertEqual(fh.linked_issue("atomic", "1707: Office Hours", ""), ("YaleSites-Internal", 1707))
@@ -156,6 +165,57 @@ class Walk(unittest.TestCase):
         with mock.patch("sys.stderr", new_callable=io.StringIO):
             self.assertEqual(fh.main([]), 2)
             self.assertEqual(fh.main(["not-a-ref"]), 2)
+
+
+class Download(unittest.TestCase):
+    def test_token_only_goes_to_github_hosts(self):
+        for url in ("https://github.com/user-attachments/files/1/h.zip",
+                    "https://private-user-images.githubusercontent.com/1/a.png"):
+            self.assertTrue(fh.sends_token(url), url)
+        for url in ("https://example.com/a.png", "http://github.com/user-attachments/files/1/h.zip",
+                    "https://github.com.evil.test/a.png", "https://evilgithubusercontent.com/a.png",
+                    "file:///etc/passwd"):
+            self.assertFalse(fh.sends_token(url), url)
+
+    def run_download(self, url):
+        calls = []
+
+        def fake_run(cmd, **kw):
+            calls.append((cmd, kw.get("input")))
+            return mock.Mock(returncode=0, stdout="TOKEN123", stderr="")
+        with mock.patch.object(fh.subprocess, "run", fake_run):
+            ok = fh.download(url, "/dev/null")
+        return ok, calls
+
+    def test_an_outside_host_gets_no_token(self):
+        ok, calls = self.run_download("https://example.com/mockup.png")
+        self.assertTrue(ok)
+        self.assertFalse(any(cmd[:3] == ["gh", "auth", "token"] for cmd, _ in calls))
+        self.assertTrue(all("TOKEN123" not in (inp or "") for _, inp in calls))
+
+    def test_a_github_attachment_gets_the_token(self):
+        ok, calls = self.run_download("https://github.com/user-attachments/files/1/h.zip")
+        self.assertTrue(ok)
+        self.assertIn("TOKEN123", calls[-1][1])
+
+    def test_non_https_is_refused(self):
+        for url in ("file:///etc/passwd", "http://example.com/a.png"):
+            ok, calls = self.run_download(url)
+            self.assertFalse(ok)
+            self.assertEqual(calls, [])
+
+
+class GhGet(unittest.TestCase):
+    def fake(self, stderr):
+        return mock.Mock(returncode=1, stdout="", stderr=stderr)
+
+    def test_only_an_http_404_reads_as_missing(self):
+        with mock.patch.object(fh.subprocess, "run", return_value=self.fake("gh: Not Found (HTTP 404)")):
+            self.assertIsNone(fh.gh_get("repos/x/y/issues/1/parent"))
+        with mock.patch.object(fh.subprocess, "run",
+                               return_value=self.fake("gh: Server Error: issue 404 Not Found upstream (HTTP 502)")):
+            with self.assertRaises(fh.GitHubError):
+                fh.gh_get("repos/x/y/issues/1/sub_issues")
 
 
 class Unzip(unittest.TestCase):

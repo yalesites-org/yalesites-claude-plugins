@@ -29,6 +29,7 @@ import os
 import re
 import subprocess
 import sys
+from urllib.parse import urlsplit
 
 ORG = "yalesites-org"
 ISSUE_REPO = "YaleSites-Internal"
@@ -44,6 +45,12 @@ PHASE_TITLES = {
 
 AGENT_BLOCK = re.compile(r"<!--\s*yalesites:agent(.*?)-->", re.S)
 ISSUE_LINK = re.compile(r"github\.com/yalesites-org/(YaleSites-Internal|yale-ui-cl)/issues/(\d+)", re.I)
+# A closing keyword ("Closes <link>", "Fixes #12") names the ticket the PR closes, which beats
+# any other ticket the body happens to mention first.
+CLOSING = r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b:?\s+"
+CLOSING_LINK = re.compile(CLOSING + r"(?:\[[^\]]*\]\()?\S*?" + ISSUE_LINK.pattern, re.I)
+CLOSING_REF = re.compile(CLOSING + r"(?:yalesites-org/)?(YaleSites-Internal|yale-ui-cl)?#(\d+)\b", re.I)
+NOT_FOUND = re.compile(r"\(HTTP 404\)")
 HEADING_NUMBER = re.compile(r"^#+\s*\[#?(\d+)\b", re.M)
 TITLE_NUMBER = re.compile(r"^\s*#?(\d+)\s*[:\s]")
 MD_IMAGE = re.compile(r"!\[[^\]]*\]\((\S+?)(?:\s+\"[^\"]*\")?\)")
@@ -65,7 +72,7 @@ def gh_get(path, paginate=False):
     run = subprocess.run(cmd, capture_output=True, text=True)
     if run.returncode != 0:
         msg = (run.stderr or run.stdout).strip()
-        if "404" in msg or "Not Found" in msg:
+        if NOT_FOUND.search(msg):  # gh prints "gh: Not Found (HTTP 404)"; match the status, not any "404"
             return None
         raise GitHubError(msg.splitlines()[0] if msg else f"gh api {path} failed")
     data = json.loads(run.stdout or "null")
@@ -99,9 +106,17 @@ def parse_ref(text, default_repo=ISSUE_REPO):
 
 
 def linked_issue(pr_repo, title, body):
-    """The dev ticket a PR names: the first issue link in the body, then a `## [#NNNN` heading,
-    then a leading number in the title. UICL PRs default to yale-ui-cl issues."""
+    """The dev ticket a PR names: the ticket it closes (a closing keyword before a link or a
+    `#N` ref), then the first issue link in the body, then a `## [#NNNN` heading, then a leading
+    number in the title. UICL PRs default to yale-ui-cl issues."""
     default = "yale-ui-cl" if pr_repo == "yale-ui-cl" else ISSUE_REPO
+    m = CLOSING_LINK.search(body or "")
+    if m:
+        return (m.group(1) if m.group(1).lower() != "yalesites-internal" else ISSUE_REPO, int(m.group(2)))
+    m = CLOSING_REF.search(body or "")
+    if m:
+        repo = m.group(1)
+        return ((ISSUE_REPO if repo.lower() == "yalesites-internal" else repo) if repo else default, int(m.group(2)))
     m = ISSUE_LINK.search(body or "")
     if m:
         return (m.group(1) if m.group(1).lower() != "yalesites-internal" else ISSUE_REPO, int(m.group(2)))
@@ -262,6 +277,19 @@ def markdown(result):
     return "\n".join(lines)
 
 
+TOKEN_HOSTS = ("github.com",)
+TOKEN_HOST_SUFFIXES = (".githubusercontent.com",)
+
+
+def sends_token(url):
+    """Whether `download` may send the gh token with this URL: https to github.com (uploaded
+    attachments live under github.com/user-attachments) or a *.githubusercontent.com host only.
+    A link in a ticket can point anywhere, and the token must never reach an outside host."""
+    parts = urlsplit(url)
+    host = (parts.hostname or "").lower()
+    return parts.scheme == "https" and (host in TOKEN_HOSTS or host.endswith(TOKEN_HOST_SUFFIXES))
+
+
 RAW_BRANCH = re.compile(r"^https://github\.com/(yalesites-org/[\w.-]+)/raw/([^/]+)/(.+?)(?:\?.*)?$")
 IMAGE_EXT = re.compile(r"\.(png|jpe?g|gif|webp|svg)$", re.I)
 
@@ -273,8 +301,11 @@ def safe_name(text):
 def download(url, dest):
     """Fetch one private-repo file. A `/raw/<ref>/<path>` link goes through the contents API
     (the github.com raw URL 404s without a browser session); anything else, such as an
-    uploaded attachment, through curl with the gh token, which curl drops on the redirect to
-    the storage host."""
+    uploaded attachment, through curl. The gh token is sent only to GitHub hosts (see
+    `sends_token`), and curl drops it on the redirect to the storage host. Anything that is not
+    https, such as a `file://` link, is refused, so it is never copied into the output folder."""
+    if urlsplit(url).scheme != "https":
+        return False
     m = RAW_BRANCH.match(url)
     if m:
         repo, gitref, path = m.groups()
@@ -286,9 +317,12 @@ def download(url, dest):
                 f.write(run.stdout)
             return True
         return False
-    token = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True).stdout.strip()
-    config = f'header = "Authorization: token {token}"\n' if token else ""
-    run = subprocess.run(["curl", "-sSfL", "-K", "-", "-o", dest, url], input=config, text=True,
+    config = ""
+    if sends_token(url):
+        token = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True).stdout.strip()
+        config = f'header = "Authorization: token {token}"\n' if token else ""
+    run = subprocess.run(["curl", "-sSfL", "--proto", "=https", "--proto-redir", "=https", "-K", "-",
+                          "-o", dest, url], input=config, text=True,
                          capture_output=True)
     return run.returncode == 0
 
