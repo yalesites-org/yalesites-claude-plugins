@@ -51,6 +51,22 @@ class Parsing(unittest.TestCase):
         body = "See #100. Resolves yalesites-org/YaleSites-Internal#2034"
         self.assertEqual(fh.linked_issue("atomic", "t", body), ("YaleSites-Internal", 2034))
 
+    def test_a_bare_ref_counts_only_on_a_uicl_pr(self):
+        # GitHub reads a bare "Fixes #123" as an issue in the PR's own repo, not YaleSites-Internal.
+        body = "Fixes #123"
+        self.assertIsNone(fh.linked_issue("yalesites-project", "chore: bump", body))
+        self.assertEqual(fh.linked_issue("yalesites-project", "2567: Timeline", body), ("YaleSites-Internal", 2567))
+        self.assertEqual(fh.linked_issue("component-library-twig", "t",
+                                         "Fixes #123\nhttps://github.com/yalesites-org/YaleSites-Internal/issues/2567"),
+                         ("YaleSites-Internal", 2567))
+        self.assertEqual(fh.linked_issue("yale-ui-cl", "t", body), ("yale-ui-cl", 123))
+
+    def test_a_negated_closing_keyword_is_not_a_close(self):
+        body = ("Does not close https://github.com/yalesites-org/YaleSites-Internal/issues/100\n"
+                "Closes https://github.com/yalesites-org/YaleSites-Internal/issues/2567")
+        self.assertEqual(fh.linked_issue("atomic", "t", body), ("YaleSites-Internal", 2567))
+        self.assertIsNone(fh.linked_issue("atomic", "t", "This doesn't fix YaleSites-Internal#100"))
+
     def test_linked_issue_falls_back_to_heading_then_title(self):
         self.assertEqual(fh.linked_issue("atomic", "t", "## [#1704 :: Title]"), ("YaleSites-Internal", 1704))
         self.assertEqual(fh.linked_issue("atomic", "1707: Office Hours", ""), ("YaleSites-Internal", 1707))
@@ -89,6 +105,13 @@ class Parsing(unittest.TestCase):
         self.assertEqual(got["spec"], "Design the Timeline block.")
         self.assertEqual(got["handoffComment"]["url"], "https://example.test/c2")
         self.assertEqual(got["handoffComment"]["tldr"], "The handoff is below.")
+
+    def test_a_later_question_about_the_handoff_does_not_win(self):
+        got = fh.read_handoff(
+            issue(2033, "Timeline block: Design"),
+            [comment("**TL;DR:** The handoff is below.", 1), comment("Is the handoff final?", 2)],
+        )
+        self.assertEqual(got["handoffComment"]["url"], "https://example.test/c1")
 
     def test_kind_of(self):
         self.assertEqual(fh.kind_of("mockups/01-vertical.png"), "image")
@@ -231,6 +254,28 @@ class Unzip(unittest.TestCase):
             written = fh.unzip(zpath, out)
             self.assertEqual(sorted(written), ["Hours Table.dc.html", os.path.join("images", "icons", "a.svg")])
             self.assertFalse(os.path.exists(os.path.join(tmp, "escape.txt")))
+
+    def test_skips_members_over_the_size_cap(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            zpath = os.path.join(tmp, "h.zip")
+            with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
+                z.writestr("big.png", b"0" * 2048)
+                z.writestr("small.png", b"0" * 10)
+            out = os.path.join(tmp, "out")
+            with mock.patch.object(fh, "MAX_MEMBER_BYTES", 1024):
+                written = fh.unzip(zpath, out)
+            self.assertEqual(written, ["small.png"])
+            self.assertFalse(os.path.exists(os.path.join(out, "big.png")))
+
+    def test_stops_at_the_total_cap(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            zpath = os.path.join(tmp, "h.zip")
+            with zipfile.ZipFile(zpath, "w") as z:
+                z.writestr("a.png", b"0" * 600)
+                z.writestr("b.png", b"0" * 600)
+            with mock.patch.object(fh, "MAX_ZIP_BYTES", 1000):
+                written = fh.unzip(zpath, os.path.join(tmp, "out"))
+            self.assertEqual(written, ["a.png"])
 
 
 if __name__ == "__main__":

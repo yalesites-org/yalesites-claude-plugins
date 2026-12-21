@@ -50,6 +50,10 @@ ISSUE_LINK = re.compile(r"github\.com/yalesites-org/(YaleSites-Internal|yale-ui-
 CLOSING = r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b:?\s+"
 CLOSING_LINK = re.compile(CLOSING + r"(?:\[[^\]]*\]\()?\S*?" + ISSUE_LINK.pattern, re.I)
 CLOSING_REF = re.compile(CLOSING + r"(?:yalesites-org/)?(YaleSites-Internal|yale-ui-cl)?#(\d+)\b", re.I)
+# "Does not close <link>" or "won't fix #12" is not a closing reference.
+NEGATED = re.compile(r"(?:\bnot|n't)\s*$", re.I)
+MAX_MEMBER_BYTES = 50 * 1024 * 1024  # one file inside a handoff zip
+MAX_ZIP_BYTES = 200 * 1024 * 1024  # everything unpacked from one zip
 NOT_FOUND = re.compile(r"\(HTTP 404\)")
 HEADING_NUMBER = re.compile(r"^#+\s*\[#?(\d+)\b", re.M)
 TITLE_NUMBER = re.compile(r"^\s*#?(\d+)\s*[:\s]")
@@ -105,18 +109,32 @@ def parse_ref(text, default_repo=ISSUE_REPO):
     return (m.group(1) or default_repo, int(m.group(2)))
 
 
+def closing_match(pattern, body):
+    """The first match of a closing-keyword pattern that is not negated ("does not close")."""
+    for m in pattern.finditer(body or ""):
+        if not NEGATED.search((body or "")[:m.start()]):
+            return m
+    return None
+
+
 def linked_issue(pr_repo, title, body):
     """The dev ticket a PR names: the ticket it closes (a closing keyword before a link or a
     `#N` ref), then the first issue link in the body, then a `## [#NNNN` heading, then a leading
-    number in the title. UICL PRs default to yale-ui-cl issues."""
+    number in the title. UICL PRs default to yale-ui-cl issues. GitHub reads a bare `Fixes #N`
+    as an issue in the PR's own repo, so a bare `#N` counts only on a yale-ui-cl PR, where the
+    PR's repo is also the ticket repo; elsewhere it falls through to the link, heading and title."""
     default = "yale-ui-cl" if pr_repo == "yale-ui-cl" else ISSUE_REPO
-    m = CLOSING_LINK.search(body or "")
+    m = closing_match(CLOSING_LINK, body)
     if m:
         return (m.group(1) if m.group(1).lower() != "yalesites-internal" else ISSUE_REPO, int(m.group(2)))
-    m = CLOSING_REF.search(body or "")
-    if m:
+    for m in CLOSING_REF.finditer(body or ""):
+        if NEGATED.search((body or "")[:m.start()]):
+            continue
         repo = m.group(1)
-        return ((ISSUE_REPO if repo.lower() == "yalesites-internal" else repo) if repo else default, int(m.group(2)))
+        if repo:
+            return (ISSUE_REPO if repo.lower() == "yalesites-internal" else repo, int(m.group(2)))
+        if pr_repo == "yale-ui-cl":
+            return ("yale-ui-cl", int(m.group(2)))
     m = ISSUE_LINK.search(body or "")
     if m:
         return (m.group(1) if m.group(1).lower() != "yalesites-internal" else ISSUE_REPO, int(m.group(2)))
@@ -168,8 +186,12 @@ def tldr(body):
 
 
 def read_handoff(issue, comments):
-    """What a Design or UX phase ticket hands off: spec TL;DR, handoff comment, all media."""
+    """What a Design or UX phase ticket hands off: spec TL;DR, handoff comment, all media.
+    The handoff comment is the last one that mentions the handoff and carries a TL;DR or media,
+    so a later question about the handoff does not win; with none of those, the last mention."""
     handoff = [c for c in comments if re.search(r"\bhand-?off\b", c.get("body") or "", re.I)]
+    substantial = [c for c in handoff if tldr(c.get("body")) or any(media(c.get("body")))]
+    handoff = substantial or handoff
     images, files, links = media(issue.get("body"))
     for c in comments:
         i, f, l = media(c.get("body"))
@@ -330,10 +352,13 @@ def download(url, dest):
 def unzip(zip_path, out_dir):
     """Unpack a handoff zip into out_dir, keeping its folders (an HTML mockup loads its scripts
     and icons by relative path). Members that would land outside out_dir, and macOS metadata,
-    are skipped. Returns the relative paths written."""
+    are skipped, as is any member over MAX_MEMBER_BYTES; unpacking stops once MAX_ZIP_BYTES
+    have been written. Sizes are counted as bytes are copied, not trusted from the zip's
+    header. Returns the relative paths written."""
     import zipfile
     root = os.path.realpath(out_dir)
     written = []
+    total = 0
     with zipfile.ZipFile(zip_path) as z:
         for info in z.infolist():
             name = info.filename
@@ -342,9 +367,21 @@ def unzip(zip_path, out_dir):
             dest = os.path.realpath(os.path.join(root, name))
             if not dest.startswith(root + os.sep):
                 continue
+            if info.file_size > MAX_MEMBER_BYTES or total + info.file_size > MAX_ZIP_BYTES:
+                continue
             os.makedirs(os.path.dirname(dest), exist_ok=True)
+            size, ok = 0, True
             with z.open(info) as src, open(dest, "wb") as dst:
-                dst.write(src.read())
+                while chunk := src.read(1024 * 1024):
+                    size += len(chunk)
+                    if size > MAX_MEMBER_BYTES or total + size > MAX_ZIP_BYTES:
+                        ok = False
+                        break
+                    dst.write(chunk)
+            if not ok:
+                os.remove(dest)
+                continue
+            total += size
             written.append(os.path.relpath(dest, root))
     return written
 
