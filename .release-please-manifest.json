@@ -1,7 +1,7 @@
 {
   "plugins/yalesites": "1.0.0",
   "plugins/yalesites-ticket": "1.0.0",
-  "plugins/yalesites-review": "1.0.0",
+  "plugins/yalesites-review": "1.1.0",
   "plugins/yalesites-dev": "1.0.0",
   "plugins/yalesites-migration": "1.0.0",
   "plugins/yalesites-beacon": "1.0.0",
