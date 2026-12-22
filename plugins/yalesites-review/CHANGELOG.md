@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/yalesites-org/yalesites-claude-plugins/compare/yalesites-review-v1.0.0...yalesites-review-v1.1.0) (2026-12-22)
+
+
+### Features
+
+* **pr-brief,pr-feedback:** compare dev PRs against the feature's design handoff ([#138](https://github.com/yalesites-org/yalesites-claude-plugins/issues/138)) ([66d7b14](https://github.com/yalesites-org/yalesites-claude-plugins/commit/66d7b1424816814ca2898dc4dd51558e4d01b60c))
+
 ## [1.0.0](https://github.com/yalesites-org/yalesites-claude-plugins/compare/yalesites-review-v0.1.0...yalesites-review-v1.0.0) (2026-12-18)
 
 
