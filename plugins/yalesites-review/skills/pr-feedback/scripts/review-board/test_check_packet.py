@@ -100,6 +100,36 @@ class CheckPacket(unittest.TestCase):
 
 
 class Main(unittest.TestCase):
+    def handoff_compare(self, left="Handoff: vertical, 1440px", right="This PR: vertical, 1440px", url="https://github.com/o/r/issues/1#c"):
+        return {"type": "compare", "label": "Timeline, vertical", "images": [
+            {"src": "handoff.png", "caption": left, "url": url, "marks": []},
+            {"src": "pr.png", "caption": right, "marks": []},
+        ]}
+
+    def test_handoff_pair_passes(self):
+        q = packet(handoff="yalesites-org/YaleSites-Internal#2033", context=[self.handoff_compare()])
+        self.assertEqual(check_packet(q), [])
+
+    def test_handoff_question_needs_the_pair(self):
+        problems = check_packet(packet(handoff="yalesites-org/YaleSites-Internal#2033"))
+        self.assertTrue(any("names a design handoff" in p for p in problems))
+
+    def test_spec_only_handoff_takes_a_text_block(self):
+        context = GOOD_Q["context"] + [{"type": "text", "label": "Handoff spec", "body": "Dates sit above headings."}]
+        self.assertEqual(check_packet(packet(handoff="yalesites-org/YaleSites-Internal#1710", context=context)), [])
+
+    def test_handoff_goes_on_the_left_with_a_link(self):
+        swapped = self.handoff_compare(left="This PR: vertical", right="Handoff: vertical")
+        swapped["images"][1]["url"] = "https://github.com/o/r/issues/1"
+        problems = check_packet(packet(context=[swapped]))
+        self.assertTrue(any("goes first" in p for p in problems))
+        problems = check_packet(packet(context=[self.handoff_compare(url="")]))
+        self.assertTrue(any("has no url" in p for p in problems))
+
+    def test_handoff_side_needs_a_pr_side(self):
+        problems = check_packet(packet(context=[self.handoff_compare(right="Develop: vertical")]))
+        self.assertTrue(any("needs a This PR: side" in p for p in problems))
+
     def test_bad_json_exits_3(self):
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
             f.write("{not json")

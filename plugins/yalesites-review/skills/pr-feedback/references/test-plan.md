@@ -144,6 +144,37 @@ run the browser pass as soon as the cause is fixed: a skipped run is a gap in th
 a different kind of review. Write the hand-off plan for someone reading it on a second monitor
 with the PR open.
 
+### Compare against the design handoff
+
+When the brief's **Design handoff** section names a Design or UX ticket, the built result gets
+checked against its mockups, not just against the acceptance criteria. The reviewer signs off on
+built work for design consistency, and the handoff is what was agreed.
+
+1. **Get the mockups as files** into the run folder (live) or the packet folder (prep):
+   `python3 <skill-dir>/scripts/design-handoff/find_handoff.py <repo>#<number> --fetch <dir>`.
+   It downloads inline mockup images, unpacks an attached zip into its own folder, and lists
+   each file under `fetched` with a `kind`: `image` (use as is), `html` (an HTML mockup, for
+   example a Claude Design bundle), or `spec` (a README to read). Images on a private repo need
+   the script: the `github.com/.../raw/...` link does not load without a browser session.
+2. **Turn an HTML mockup into a screenshot.** Open it from the unpacked folder in the review
+   browser (`file://...`, so its relative scripts and icons load) at the width the comparison
+   uses, and screenshot the part that matches the step. Name it after the mockup.
+3. **Pick only the mockups that cover this PR.** The brief's "What it covers in this PR" line
+   says which. A mockup for a sibling PR's piece, or a later phase, is not this review's
+   question; leave it out or name it in the lead-in.
+4. **Capture the same view from the PR** at the same width, theme, and state as the mockup:
+   the driven run's screenshot when there is one, otherwise the Storybook deploy preview story.
+5. **Pair them in one `compare` block**, the handoff on the left: `Handoff:` (the mockup, with
+   `url` set to the handoff comment or the Design ticket) and `This PR:` (the screenshot, with
+   `url` set to the page or story). Mark each difference on the `This PR:` side.
+6. **Every difference is a held design call** for Step 3b. Write it as a choice: match the
+   handoff in this PR, accept the PR as built (and update the handoff), or a follow-up ticket.
+   A match is a `pass` row in `results.md`, and it needs no question.
+
+A handoff with no mockups (the spec text is the handoff) gets no `compare` block. Check the
+built result against the spec's words, and put any difference on the board as an `image`
+question of the PR side, with the spec line in a `text` block.
+
 **Hand-off never means no pictures.** A hand-off covers the steps a human has to do (an
 editor's view, Layout Builder, a role), not the screenshots. Every board question about
 something a person can see (layout, size, spacing, wording, color, a message, a Storybook

@@ -18,6 +18,12 @@ It also fails any question with no `image` or `compare` block, unless the questi
 is marked `"process": true` (which release, who owns a follow-up). A board question
 about something a person can see always carries a picture ("Every visual question
 gets a picture" in `references/review-board.md`).
+
+A question that compares the PR with its design handoff (it names the handoff ticket in
+`"handoff"`) needs a `compare` block with the mockup on the left, captioned `Handoff:` and
+linked to its source, and the PR on the right, captioned `This PR:`; or, for a handoff that is
+spec text only, a `text` block labeled `Handoff spec`. A `Handoff:` side anywhere else in the
+packet is held to the same left-side and link rules.
 """
 
 import json
@@ -73,6 +79,40 @@ def has_picture(q):
     return False
 
 
+HANDOFF_SIDE = re.compile(r"^\s*handoff\s*:", re.I)
+PR_SIDE = re.compile(r"^\s*this pr\s*:", re.I)
+
+
+def check_handoff(q, where):
+    """The `Handoff:` / `This PR:` pairing rules (`references/review-board.md`, `handoff`)."""
+    out = []
+    paired = False
+    for ctx in q.get("context") or []:
+        if ctx.get("type") != "compare":
+            continue
+        images = ctx.get("images") or []
+        sides = [i for i, img in enumerate(images) if HANDOFF_SIDE.match(img.get("caption") or "")]
+        if not sides:
+            continue
+        if sides != [0]:
+            out.append(f"{where}: the Handoff: side goes first (on the left), once per compare block.")
+        if not (images[sides[0]].get("url") or "").strip():
+            out.append(f"{where}: the Handoff: side has no url. Link the handoff comment or ticket.")
+        if any(PR_SIDE.match(img.get("caption") or "") for img in images):
+            paired = True
+        else:
+            out.append(f"{where}: a compare block with a Handoff: side needs a This PR: side.")
+    if (q.get("handoff") or "").strip() and not paired:
+        spec = any(ctx.get("type") == "text" and (ctx.get("label") or "").strip().lower().startswith("handoff spec")
+                   for ctx in q.get("context") or [])
+        if not spec:
+            out.append(
+                f"{where}: names a design handoff but has no Handoff: / This PR: compare block"
+                " (or, for a spec-only handoff, a text block labeled \"Handoff spec\")."
+            )
+    return out
+
+
 def check_question(q, n):
     where = f"question {n} ({q.get('id') or q.get('title') or 'no id'})"
     out = []
@@ -112,6 +152,7 @@ def check_question(q, n):
             f"{where}: no image or compare block. Screenshot what it is about (for a Storybook"
             " question, the deploy preview story), or mark a pure process question \"process\": true."
         )
+    out += check_handoff(q, where)
     real = [o for o in q.get("options") or [] if o.get("value") != "defer"]
     if not 2 <= len(real) <= 4:
         out.append(f"{where}: {len(real)} options besides Decide later; give two to four.")

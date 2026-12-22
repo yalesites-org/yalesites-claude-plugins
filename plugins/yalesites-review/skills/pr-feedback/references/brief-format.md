@@ -57,6 +57,7 @@ which only `yale-ui-cl` briefs carry.
 
 ## What this changes
 ## Acceptance criteria coverage
+## Design handoff
 ## Parity map
 ## Regression surface
 ## Where to test
@@ -67,7 +68,9 @@ which only `yale-ui-cl` briefs carry.
 ## Not checked here
 ```
 
-**Written by** is new. Older briefs lack it, and that is fine.
+**Written by** is new. Older briefs lack it, and that is fine. **Design handoff** is new too.
+A brief without the heading predates it: `pr-feedback` runs the lookup itself (`SKILL.md`
+Step 2) instead of reading "no heading" as "no handoff".
 
 ## What each section must hold
 
@@ -75,6 +78,7 @@ which only `yale-ui-cl` briefs carry.
 |---|---|---|
 | What this changes | Two or three plain sentences: what the code does, from the diff, not the PR body | Step 3 |
 | Acceptance criteria coverage | One bullet per AC item, tagged **Covered here:** `file:line`, **Covered in a sibling:** `repo#number`, or **Not covered anywhere:** | Step 2 spot-checks every "Not covered anywhere" |
+| Design handoff | From `pr-feedback/scripts/design-handoff/find_handoff.py`: how it was found (the ticket chain), the Design and UX phase tickets, the spec TL;DR, the handoff comment, every mockup and file link, and one line on what the handoff covers in this PR. Or one line: `No design handoff found: <why>` (a normal state), or `Lookup failed: <why>` (then also under **Not checked here**). Differences from the handoff go under **Your calls**, never here | Step 2, Step 3 (a compare row per mockup), Step 3b |
 | Parity map | `yale-ui-cl` only. One row per difference from YaleSites: component, difference, kind (parity gap, deliberate simplification, more options than YaleSites, UICL-only addition), evidence, planned ticket | Step 3, `drive-it.md` |
 | Regression surface | One line per shared thing the diff touches, every other consumer found by grep, and where to see each. "None found" plus what was searched when the change is local | Step 3, row 1 of `beyond-ac-checks.md` |
 | Where to test | The resolved environment URL, probed, per `preview-environments.md`. Say what it cannot show | Step 3 |
@@ -88,6 +92,9 @@ which only `yale-ui-cl` briefs carry.
 
 - Describe what was found. Do not write as the reviewer in the first person.
 - Every call held back for a human goes under **Your calls**, as a question.
+- A difference from the design handoff is always a held design call (**Your calls**, starting
+  `Design handoff:`), never a finding sent to the developer. Only a human rules on design.
+- Never invent a design handoff. If the lookup finds none, say so.
 - Keep "Not covered anywhere" honest. An unaddressed AC item belongs there even when unsure; say
   it is unsure.
 - The test plan is a draft. Never copy it to a ticket as Release Testing Steps.
