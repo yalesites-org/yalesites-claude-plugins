@@ -35,6 +35,13 @@ authenticate things on the user's behalf. The one install allowed is a browser, 
 the user's OK (see below). The browser a repo's own tests need is the exception: it installs
 without asking (Step U0, "The repo's own tests may need their own browser").
 
+**Every `terminus` call gets a time limit,** in every step of this file:
+`perl -e 'alarm shift; exec @ARGV' 90 terminus ...` (macOS has no `timeout`). A Pantheon
+connection can hang with no error, and Claude Code then moves the call to the background
+instead of stopping it, so the session never ends cleanly. Never put terminus inside
+`( ... ) &` with `wait`. A call that hits the limit counts as a failed check or step: say so and
+move on. Before the final report, stop anything this run left running in the background.
+
 | Check | Command | If it fails |
 |---|---|---|
 | Node is available | `command -v npx` | Hand off. |

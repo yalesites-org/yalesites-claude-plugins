@@ -143,6 +143,10 @@ rule holds only when all of these are true:
 "this is a machine the user can see" and keep "this is the user's own machine": the run needs
 Terminus, Node, and a local browser. A cloud session cannot prep.
 
+**Time-limit every `terminus` call** (`drive-it.md` Step D0). A hung call left in the
+background keeps the prep session from ever finishing. If one hits the limit, fail the step,
+and stop anything still running before the run reports.
+
 **No browser installs for the review browser.** If the D0 launch check fails, do not install
 anything. Record the unit as failed with the reason and move on. The reviewer fixes it in a live
 session. The one exception is the browser a repo's own tests launch, which prep installs the
